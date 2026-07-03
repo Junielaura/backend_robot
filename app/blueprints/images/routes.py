@@ -1,0 +1,69 @@
+from flask import Blueprint, request, jsonify, send_file, current_app
+from flask_jwt_extended import jwt_required
+from app.services import image_service
+
+images_bp = Blueprint('images', __name__)
+
+
+@images_bp.route('/upload', methods=['POST'])
+@jwt_required()
+def upload_image():
+    """Upload d'une image dentaire
+    ---
+    tags: [Images]
+    responses:
+      201:
+        description: Image uploadée
+    """
+    if 'file' not in request.files:
+        return jsonify({'error': 'Aucun fichier fourni'}), 400
+
+    file = request.files['file']
+    diagnostic_id = request.form.get('diagnostic_id', type=int)
+
+    if not diagnostic_id:
+        return jsonify({'error': 'diagnostic_id requis'}), 422
+
+    if not file or not image_service.allowed_file(file.filename or ''):
+        return jsonify({'error': 'Type de fichier non autorisé'}), 400
+
+    upload_folder = current_app.config['UPLOAD_FOLDER']
+    image, error = image_service.upload(file, diagnostic_id, upload_folder)
+    if error:
+        return jsonify({'error': error}), 400
+
+    return jsonify(image.to_dict()), 201
+
+
+@images_bp.route('/<int:image_id>', methods=['GET'])
+@jwt_required()
+def get_image(image_id):
+    """Récupérer une image
+    ---
+    tags: [Images]
+    responses:
+      200:
+        description: Fichier image
+    """
+    image = image_service.get_by_id(image_id)
+    if not image:
+        return jsonify({'error': 'Image introuvable'}), 404
+
+    thumbnail = request.args.get('thumbnail', 'false').lower() == 'true'
+    file_path = image.thumbnail_path if (thumbnail and image.thumbnail_path) else image.path
+
+    return send_file(file_path, mimetype=image.mime_type)
+
+
+@images_bp.route('/diagnostic/<int:diagnostic_id>', methods=['GET'])
+@jwt_required()
+def get_diagnostic_images(diagnostic_id):
+    """Images d'un diagnostic
+    ---
+    tags: [Images]
+    responses:
+      200:
+        description: Liste des images
+    """
+    images = image_service.get_by_diagnostic(diagnostic_id)
+    return jsonify({'images': [img.to_dict() for img in images]}), 200

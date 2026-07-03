@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.env.example
+__pycache__
+*.pyc
+*.pyo
+*.egg-info/
+.venv
+venv/
+env/
+tests/
+raspberry/
+*.md
+nginx.conf
+docker-compose.yml

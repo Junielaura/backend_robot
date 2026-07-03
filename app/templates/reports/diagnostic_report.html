@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page {
+    size: A4;
+    margin: 2cm;
+  }
+  body {
+    font-family: 'Helvetica', 'Arial', sans-serif;
+    font-size: 11pt;
+    line-height: 1.6;
+    color: #333;
+  }
+  .header {
+    text-align: center;
+    border-bottom: 3px solid #2563eb;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+  }
+  .header h1 {
+    color: #2563eb;
+    font-size: 20pt;
+    margin: 0 0 5px 0;
+  }
+  .header p {
+    color: #666;
+    font-size: 9pt;
+    margin: 0;
+  }
+  .section {
+    margin-bottom: 20px;
+  }
+  .section h2 {
+    background: #2563eb;
+    color: #fff;
+    font-size: 12pt;
+    padding: 6px 12px;
+    margin: 0 0 10px 0;
+    border-radius: 4px;
+  }
+  .info-grid {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .info-grid td {
+    padding: 4px 8px;
+    border: 1px solid #e5e7eb;
+  }
+  .info-grid .label {
+    font-weight: bold;
+    background: #f9fafb;
+    width: 35%;
+  }
+  .results-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+  }
+  .results-table th,
+  .results-table td {
+    padding: 6px 10px;
+    border: 1px solid #e5e7eb;
+    text-align: left;
+  }
+  .results-table th {
+    background: #eff6ff;
+    font-weight: bold;
+  }
+  .confidence-high { color: #16a34a; font-weight: bold; }
+  .confidence-medium { color: #ca8a04; font-weight: bold; }
+  .confidence-low { color: #dc2626; font-weight: bold; }
+  .footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 8pt;
+    color: #999;
+    border-top: 1px solid #e5e7eb;
+    padding-top: 5px;
+  }
+  .stamp {
+    margin-top: 30px;
+    text-align: right;
+    font-style: italic;
+    color: #666;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Rapport de Diagnostic Dentaire</h1>
+  <p>Généré le {{ generated_at }} | Système Intelligent de Diagnostic IA</p>
+</div>
+
+<div class="section">
+  <h2>Informations du Patient</h2>
+  <table class="info-grid">
+    <tr><td class="label">Nom complet</td><td>{{ patient.full_name }}</td></tr>
+    <tr><td class="label">Date de naissance</td><td>{{ patient.date_naissance }}</td></tr>
+    <tr><td class="label">Âge</td><td>{{ patient.age }} ans</td></tr>
+    {% if patient.genre %}<tr><td class="label">Genre</td><td>{{ patient.genre }}</td></tr>{% endif %}
+    {% if patient.telephone %}<tr><td class="label">Téléphone</td><td>{{ patient.telephone }}</td></tr>{% endif %}
+    {% if patient.email %}<tr><td class="label">Email</td><td>{{ patient.email }}</td></tr>{% endif %}
+    {% if patient.groupe_sanguin %}<tr><td class="label">Groupe sanguin</td><td>{{ patient.groupe_sanguin }}</td></tr>{% endif %}
+  </table>
+</div>
+
+<div class="section">
+  <h2>Résultat du Diagnostic</h2>
+  <table class="results-table">
+    <tr><th>Maladie détectée</th><td>{{ diagnostic.maladie or 'Non spécifiée' }}</td></tr>
+    <tr>
+      <th>Score de confiance</th>
+      <td>
+        {% if diagnostic.confidence_score %}
+          {% if diagnostic.confidence_score >= 0.8 %}
+            <span class="confidence-high">{{ "%.1f"|format(diagnostic.confidence_score * 100) }}%</span>
+          {% elif diagnostic.confidence_score >= 0.6 %}
+            <span class="confidence-medium">{{ "%.1f"|format(diagnostic.confidence_score * 100) }}%</span>
+          {% else %}
+            <span class="confidence-low">{{ "%.1f"|format(diagnostic.confidence_score * 100) }}%</span>
+          {% endif %}
+        {% else %}
+          Non disponible
+        {% endif %}
+      </td>
+    </tr>
+    <tr><th>Statut</th><td>{{ diagnostic.status }}</td></tr>
+    <tr><th>Description</th><td>{{ diagnostic.description or 'Aucune' }}</td></tr>
+    <tr><th>Date du diagnostic</th><td>{{ diagnostic.created_at }}</td></tr>
+  </table>
+</div>
+
+{% if diagnostic.ai_analysis_json %}
+<div class="section">
+  <h2>Analyse IA - Scores par pathologie</h2>
+  <table class="results-table">
+    <tr><th>Pathologie</th><th>Score de confiance</th></tr>
+    {% for maladie, score in diagnostic.ai_analysis_json.get('all_scores', {}).items() %}
+    <tr>
+      <td>{{ maladie }}</td>
+      <td>{{ "%.2f"|format(score * 100) }}%</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+{% if diagnostic.notes %}
+<div class="section">
+  <h2>Notes du Dentiste</h2>
+  <p>{{ diagnostic.notes }}</p>
+</div>
+{% endif %}
+
+<div class="stamp">
+  Rapport généré automatiquement par Dental AI Diagnostic System
+</div>
+
+<div class="footer">
+  Dental AI Diagnostic System &copy; 2024 - Document confidentiel soumis au secret médical
+</div>
+</body>
+</html>
