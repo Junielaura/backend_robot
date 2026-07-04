@@ -6,6 +6,8 @@ from app.models.diagnostic_image import DiagnosticImage
 from app.models.sensor_data import SensorData
 from app.models.report import Report
 from app.models.audit_log import AuditLog
+from app.models.notification import Notification
+from app.models.scan_session import ScanSession, ScanCapture, ScanResult
 
 __all__ = [
     'User',
@@ -16,4 +18,8 @@ __all__ = [
     'SensorData',
     'Report',
     'AuditLog',
+    'Notification',
+    'ScanSession',
+    'ScanCapture',
+    'ScanResult',
 ]

@@ -2,6 +2,7 @@ import pytest
 from app import create_app
 from app.extensions import db as _db
 from app.models.user import User
+from app.models.scan_session import ScanSession, ScanCapture, ScanResult
 
 
 @pytest.fixture(scope='session')

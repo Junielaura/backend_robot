@@ -55,9 +55,10 @@ def create_patient():
         description: Patient créé
     """
     data = request.get_json()
-    errors = patient_schema.validate(data)
-    if errors:
-        return jsonify({'error': 'Données invalides', 'details': errors}), 422
+    try:
+        data = patient_schema.load(data)
+    except Exception as e:
+        return jsonify({'error': 'Données invalides', 'details': str(e)}), 422
 
     user_id = int(get_jwt_identity())
     patient, error = patient_service.create(data, user_id)
@@ -96,9 +97,10 @@ def update_patient(patient_id):
         description: Patient modifié
     """
     data = request.get_json()
-    errors = patient_schema.validate(data, partial=True)
-    if errors:
-        return jsonify({'error': 'Données invalides', 'details': errors}), 422
+    try:
+        data = patient_schema.load(data, partial=True)
+    except Exception as e:
+        return jsonify({'error': 'Données invalides', 'details': str(e)}), 422
 
     user_id = int(get_jwt_identity())
     patient, error = patient_service.update(patient_id, data)

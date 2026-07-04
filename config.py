@@ -20,6 +20,27 @@ class Config:
     RPI_SERIAL_PORT = os.environ.get('RPI_SERIAL_PORT', '/dev/ttyACM0')
     RPI_BAUD_RATE = int(os.environ.get('RPI_BAUD_RATE', 115200))
 
+    CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'redis://localhost:6379/0')
+    CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'redis://localhost:6379/0')
+
+    SECURITY_HEADERS = {
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+        'X-XSS-Protection': '1; mode=block',
+        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'Permissions-Policy': 'geolocation=(), microphone=(), camera=()',
+    }
+
+    RATE_LIMITS = {
+        'auth/login': '10/minute',
+        'auth/forgot-password': '3/minute',
+        'auth/reset-password': '5/hour',
+        'auth/refresh': '20/minute',
+        'monitoring/record': '60/minute',
+        'images/upload': '10/minute',
+    }
+
 
 class DevelopmentConfig(Config):
     DEBUG = True

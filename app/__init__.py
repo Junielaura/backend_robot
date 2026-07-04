@@ -1,4 +1,5 @@
 import os
+import logging
 from flask import Flask
 from flask_cors import CORS
 from flask_limiter import Limiter
@@ -6,7 +7,14 @@ from flask_limiter.util import get_remote_address
 from config import config_by_name
 from app.extensions import db, migrate, jwt, ma
 
-limiter = Limiter(key_func=get_remote_address)
+limiter = Limiter(
+    key_func=get_remote_address,
+    storage_uri=os.environ.get('REDIS_URL', 'redis://localhost:6379/0'),
+    storage_options={'socket_connect_timeout': 5},
+    strategy='fixed-window',
+)
+
+logger = logging.getLogger(__name__)
 
 
 def create_app(config_name=None):
@@ -25,8 +33,14 @@ def create_app(config_name=None):
 
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
+    from app.logging_config import setup_logging
+    setup_logging(app)
+
     from app.middleware.error_handler import register_error_handlers
     register_error_handlers(app)
+
+    from app.middleware.security import SecurityMiddleware
+    SecurityMiddleware(app)
 
     from app.blueprints.auth.routes import auth_bp
     from app.blueprints.patients.routes import patients_bp
@@ -37,6 +51,10 @@ def create_app(config_name=None):
     from app.blueprints.users.routes import users_bp
     from app.blueprints.audit.routes import audit_bp
     from app.blueprints.dashboard.routes import dashboard_bp
+    from app.blueprints.notifications.routes import notifications_bp
+    from app.blueprints.hardware.routes import hardware_bp
+    from app.blueprints.scan.routes import scan_bp
+    from app.blueprints.quality.routes import quality_bp
 
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
     app.register_blueprint(patients_bp, url_prefix='/api/patients')
@@ -47,6 +65,14 @@ def create_app(config_name=None):
     app.register_blueprint(users_bp, url_prefix='/api/users')
     app.register_blueprint(audit_bp, url_prefix='/api/audit')
     app.register_blueprint(dashboard_bp, url_prefix='/api/dashboard')
+    app.register_blueprint(notifications_bp, url_prefix='/api/notifications')
+    app.register_blueprint(hardware_bp, url_prefix='/api/hardware')
+    app.register_blueprint(scan_bp, url_prefix='/api/scan')
+    app.register_blueprint(quality_bp, url_prefix='/api/quality')
+
+    _configure_rate_limits(app)
+    _init_celery(app)
+    _init_websocket(app)
 
     from flasgger import Swagger
     Swagger(app, template={
@@ -67,7 +93,57 @@ def create_app(config_name=None):
     })
 
     @app.route('/api/health')
+    @limiter.exempt
     def health_check():
         return {'status': 'ok', 'message': 'Dental AI Diagnostic API is running'}
 
+    logger.info('Application created | env=%s', config_name)
     return app
+
+
+def _configure_rate_limits(app):
+    limits = app.config.get('RATE_LIMITS', {})
+    for route, limit_str in limits.items():
+        if route == 'auth/login':
+            for rule in app.url_map.iter_rules():
+                if rule.endpoint == 'auth.login':
+                    limiter.limit(limit_str, per_method=True)(app.view_functions['auth.login'])
+                    logger.info('Rate limit applied: %s -> %s', route, limit_str)
+        elif route == 'auth/refresh':
+            for rule in app.url_map.iter_rules():
+                if rule.endpoint == 'auth.refresh':
+                    limiter.limit(limit_str, per_method=True)(app.view_functions['auth.refresh'])
+        elif route == 'auth/forgot-password':
+            for rule in app.url_map.iter_rules():
+                if rule.endpoint == 'auth.forgot_password':
+                    limiter.limit(limit_str)(app.view_functions['auth.forgot_password'])
+        elif route == 'auth/reset-password':
+            for rule in app.url_map.iter_rules():
+                if rule.endpoint == 'auth.reset_password':
+                    limiter.limit(limit_str)(app.view_functions['auth.reset_password'])
+        elif route == 'monitoring/record':
+            for rule in app.url_map.iter_rules():
+                if rule.endpoint == 'monitoring.record_session':
+                    limiter.limit(limit_str)(app.view_functions['monitoring.record_session'])
+        elif route == 'images/upload':
+            for rule in app.url_map.iter_rules():
+                if rule.endpoint == 'images.upload_image':
+                    limiter.limit(limit_str)(app.view_functions['images.upload_image'])
+
+
+def _init_celery(app):
+    try:
+        from app.celery_app import init_celery
+        init_celery(app)
+        logger.info('Celery initialized | broker=%s', app.config['CELERY_BROKER_URL'])
+    except Exception as exc:
+        logger.warning('Celery initialization failed: %s', exc)
+
+
+def _init_websocket(app):
+    try:
+        from app.websocket import init_socketio
+        init_socketio(app)
+        logger.info('WebSocket initialized')
+    except Exception as exc:
+        logger.warning('WebSocket initialization failed: %s', exc)

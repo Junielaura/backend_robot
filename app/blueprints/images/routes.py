@@ -62,8 +62,50 @@ def get_diagnostic_images(diagnostic_id):
     ---
     tags: [Images]
     responses:
-      200:
-        description: Liste des images
+       200:
+         description: Liste des images
     """
     images = image_service.get_by_diagnostic(diagnostic_id)
     return jsonify({'images': [img.to_dict() for img in images]}), 200
+
+
+@images_bp.route('/scan/<int:capture_id>/original', methods=['GET'])
+@jwt_required()
+def get_scan_original(capture_id):
+    """Image originale d'une capture scan
+    ---
+    tags: [Images]
+    """
+    from app.models.scan_session import ScanCapture
+    capture = ScanCapture.query.get(capture_id)
+    if not capture or not capture.original_path:
+        return jsonify({'error': 'Capture introuvable'}), 404
+    return send_file(capture.original_path, mimetype='image/jpeg')
+
+
+@images_bp.route('/scan/<int:capture_id>/enhanced', methods=['GET'])
+@jwt_required()
+def get_scan_enhanced(capture_id):
+    """Image améliorée d'une capture scan
+    ---
+    tags: [Images]
+    """
+    from app.models.scan_session import ScanCapture
+    capture = ScanCapture.query.get(capture_id)
+    if not capture or not capture.enhanced_path:
+        return jsonify({'error': 'Image améliorée introuvable'}), 404
+    return send_file(capture.enhanced_path, mimetype='image/jpeg')
+
+
+@images_bp.route('/scan/<int:capture_id>/thumbnail', methods=['GET'])
+@jwt_required()
+def get_scan_thumbnail(capture_id):
+    """Miniature d'une capture scan
+    ---
+    tags: [Images]
+    """
+    from app.models.scan_session import ScanCapture
+    capture = ScanCapture.query.get(capture_id)
+    if not capture or not capture.thumbnail_path:
+        return jsonify({'error': 'Miniature introuvable'}), 404
+    return send_file(capture.thumbnail_path, mimetype='image/jpeg')
