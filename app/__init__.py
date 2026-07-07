@@ -55,6 +55,7 @@ def create_app(config_name=None):
     from app.blueprints.hardware.routes import hardware_bp
     from app.blueprints.scan.routes import scan_bp
     from app.blueprints.quality.routes import quality_bp
+    from app.routes.system import system_bp
 
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
     app.register_blueprint(patients_bp, url_prefix='/api/patients')
@@ -69,6 +70,7 @@ def create_app(config_name=None):
     app.register_blueprint(hardware_bp, url_prefix='/api/hardware')
     app.register_blueprint(scan_bp, url_prefix='/api/scan')
     app.register_blueprint(quality_bp, url_prefix='/api/quality')
+    app.register_blueprint(system_bp)
 
     _configure_rate_limits(app)
     _init_celery(app)
