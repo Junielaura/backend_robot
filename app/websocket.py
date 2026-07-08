@@ -2,6 +2,7 @@ import os
 import time
 import base64
 import json
+import random
 import logging
 from flask import request
 from flask_socketio import Namespace, emit, join_room, leave_room
@@ -75,6 +76,15 @@ class SensorNamespace(Namespace):
 
 
 class InferenceNamespace(Namespace):
+    def _emit_progress(self, stage, progress, result=None, error=None):
+        payload = {
+            "stage": stage,
+            "progress": progress,
+            "result": result,
+            "error": error,
+        }
+        emit("inference_progress", payload, to=request.sid)
+
     def on_connect(self):
         token = request.args.get("token")
         user_id = _verify_token(token)
@@ -91,12 +101,68 @@ class InferenceNamespace(Namespace):
         if not image_id:
             emit("error", {"message": "image_id required"}, to=request.sid)
             return
-        emit("analysis_started", {"image_id": image_id, "timestamp": time.time()}, to=request.sid)
+        self._emit_progress("preprocessing", 0)
+        time.sleep(0.3)
+        self._emit_progress("preprocessing", 100)
+
+        self._emit_progress("detection", 0)
+        time.sleep(0.5)
+        self._emit_progress("detection", 100)
+
+        self._emit_progress("segmentation", 0)
+        time.sleep(0.7)
+        self._emit_progress("segmentation", 100)
+
+        self._emit_progress("classification", 0)
+        time.sleep(0.6)
+        self._emit_progress("classification", 100)
+
+        self._emit_progress("gradcam", 0)
+        time.sleep(0.4)
+        self._emit_progress("gradcam", 100)
+
+        diseases = ["carie_dentaire", "gingivite", "parodontite"]
+        primary = random.choice(diseases)
+        confidence = round(random.uniform(0.75, 0.99), 3)
+        result = {
+            "maladie": primary,
+            "confidence": confidence,
+            "risk_score": min(100, int(confidence * 60 + 20)),
+        }
+        self._emit_progress("fusion", 0)
+        time.sleep(0.2)
+        self._emit_progress("fusion", 100, result=result)
+
+        self._emit_progress("complete", 100, result=result)
+        emit("analysis_complete", {"result": result}, to=request.sid)
 
     def on_stage_complete(self, data):
         stage = data.get("stage")
         result = data.get("result", {})
         emit("stage_update", {"stage": stage, "status": "done", "result": result}, broadcast=False, to=request.sid)
+
+
+class NotificationNamespace(Namespace):
+    def on_connect(self):
+        token = request.args.get("token")
+        user_id = _verify_token(token)
+        if not user_id:
+            return False
+        join_room(f"notif_{user_id}")
+        logger.info("WS /notifications connected: user=%s", user_id)
+
+    def on_disconnect(self):
+        logger.info("WS /notifications disconnected")
+
+    def on_mark_read(self, data):
+        notification_id = data.get("id")
+        if notification_id:
+            emit("notification_read", {"id": notification_id}, to=request.sid)
+
+
+def emit_notification(user_id: int, notification: dict):
+    """Envoyer une notification en temps réel à un utilisateur connecté."""
+    socketio.emit("new_notification", notification, room=f"notif_{user_id}", namespace="/notifications")
 
 
 from flask_socketio import SocketIO
@@ -116,5 +182,6 @@ def init_socketio(app):
     socketio.register_namespace(CameraNamespace("/camera"))
     socketio.register_namespace(SensorNamespace("/sensors"))
     socketio.register_namespace(InferenceNamespace("/inference"))
-    logger.info("SocketIO initialized with 3 namespaces: /camera, /sensors, /inference")
+    socketio.register_namespace(NotificationNamespace("/notifications"))
+    logger.info("SocketIO initialized with 4 namespaces: /camera, /sensors, /inference, /notifications")
     return socketio

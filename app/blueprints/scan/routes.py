@@ -9,6 +9,8 @@ import base64
 from app.extensions import db
 from app.models.scan_session import ScanSession, ScanCapture, ScanResult
 from app.models.patient import Patient
+from app.models.user import User
+from app.services.notification_service import NotificationService
 from app.ai.quality import analyze_quality, enhance_image
 
 logger = logging.getLogger(__name__)
@@ -26,19 +28,21 @@ def check_conditions():
       200:
         description: Résultat des vérifications
     """
-    checks = {
-        "tip_present": True,
-        "camera_available": True,
-        "brightness_sufficient": True,
-        "resolution_ok": True,
-        "focus_ok": True,
-        "disk_space": True,
-        "db_connected": True,
-        "backend_healthy": True,
-        "model_loaded": True,
-        "opencv_ready": True,
-        "websocket_ready": True,
+    CHECK_LABELS = {
+        "tip_present": "Embout stérile détecté",
+        "camera_available": "Caméra connectée",
+        "brightness_sufficient": "Luminosité suffisante",
+        "resolution_ok": "Résolution correcte",
+        "focus_ok": "Netteté acceptable",
+        "disk_space": "Espace disque suffisant",
+        "db_connected": "Base de données connectée",
+        "backend_healthy": "Backend opérationnel",
+        "model_loaded": "Modèle IA chargé",
+        "opencv_ready": "OpenCV prêt",
+        "websocket_ready": "WebSocket connecté",
     }
+
+    checks = {k: True for k in CHECK_LABELS}
 
     disk = os.statvfs("/")
     free_bytes = disk.f_frsize * disk.f_bavail
@@ -52,16 +56,18 @@ def check_conditions():
 
     try:
         import cv2
-        checks["opencv_ready"] = True
     except ImportError:
         checks["opencv_ready"] = False
 
     from app.websocket import socketio
     checks["websocket_ready"] = socketio is not None and socketio.server is not None
 
-    results = {}
+    results = [
+        {"name": k, "label": CHECK_LABELS[k], "passed": v}
+        for k, v in checks.items()
+    ]
+
     for key, passed in checks.items():
-        results[key] = passed
         if not passed:
             logger.warning("Pre-scan check failed: %s", key)
 
@@ -107,10 +113,7 @@ def start_session():
 
     logger.info("Scan session started: id=%s for patient %s", session.id, patient_id)
 
-    return jsonify({
-        "session_id": session.id,
-        "message": "Session de scan démarrée",
-    }), 201
+    return jsonify(session.to_dict()), 201
 
 
 @scan_bp.route("/capture", methods=["POST"])
@@ -253,6 +256,20 @@ def analyze_image(image_id):
     db.session.add(result)
     db.session.commit()
 
+    try:
+        patient = capture.session.patient if capture.session else None
+        patient_name = f"{patient.prenom} {patient.nom}" if patient else "Patient"
+        user_id = int(get_jwt_identity())
+        NotificationService.create(
+            user_id=user_id,
+            type="diagnostic_analyzed",
+            title="Analyse IA terminée",
+            message=f"Analyse terminée pour {patient_name} : {primary.replace('_', ' ')} (confiance {confidence:.0%})",
+            link=f"/dashboard/diagnostics/{capture.session_id}",
+        )
+    except Exception as e:
+        logger.warning("Failed to create notification: %s", e)
+
     return jsonify({"result": result.to_dict()}), 200
 
 
@@ -303,3 +320,48 @@ def complete_session(session_id):
     db.session.commit()
 
     return jsonify({"message": "Session terminée", "session_id": session.id})
+
+
+@scan_bp.route("/result/<int:capture_id>", methods=["GET"])
+@jwt_required()
+def get_scan_result(capture_id):
+    """Récupérer le résultat IA d'une capture"""
+    result = ScanResult.query.filter_by(capture_id=capture_id).first()
+    if not result:
+        return jsonify({"error": "Résultat introuvable"}), 404
+    return jsonify(result.to_dict())
+
+
+@scan_bp.route("/session/<int:session_id>", methods=["GET"])
+@jwt_required()
+def get_session(session_id):
+    """Récupérer une session par son ID"""
+    session = db.session.get(ScanSession, session_id)
+    if not session:
+        return jsonify({"error": "Session introuvable"}), 404
+    return jsonify(session.to_dict())
+
+
+@scan_bp.route("/session/<int:session_id>/cancel", methods=["POST"])
+@jwt_required()
+def cancel_session(session_id):
+    """Annuler une session de scan"""
+    session = db.session.get(ScanSession, session_id)
+    if not session:
+        return jsonify({"error": "Session introuvable"}), 404
+    session.status = "cancelled"
+    session.ended_at = db.func.now()
+    db.session.commit()
+    return jsonify({"message": "Session annulée", "session_id": session.id})
+
+
+@scan_bp.route("/progress/capture/<int:capture_id>", methods=["GET"])
+@jwt_required()
+def get_capture_progress(capture_id):
+    """Progression spécifique d'une capture"""
+    capture = db.session.get(ScanCapture, capture_id)
+    if not capture:
+        return jsonify({"error": "Capture introuvable"}), 404
+    result = ScanResult.query.filter_by(capture_id=capture.id).first()
+    progress = 100 if result else 50
+    return jsonify({"progress": progress, "has_result": result is not None})

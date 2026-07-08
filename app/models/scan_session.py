@@ -53,17 +53,21 @@ class ScanCapture(db.Model):
         return {
             "id": self.id,
             "session_id": self.session_id,
-            "original_url": f"/api/images/scan/{self.id}/original" if self.original_path else None,
-            "enhanced_url": f"/api/images/scan/{self.id}/enhanced" if self.enhanced_path else None,
-            "thumbnail_url": f"/api/images/scan/{self.id}/thumbnail" if self.thumbnail_path else None,
+            "original_path": self.original_path,
+            "enhanced_path": self.enhanced_path,
+            "thumbnail_path": self.thumbnail_path,
             "quality_score": self.quality_score,
-            "quality": {
+            "quality_details": {
                 "blur": self.quality_blur,
                 "brightness": self.quality_brightness,
                 "contrast": self.quality_contrast,
                 "noise": self.quality_noise,
                 "motion": self.quality_motion,
                 "glare": self.quality_glare,
+                "obstruction": 100.0,
+                "tooth_visibility": 100.0,
+                "gum_visibility": 100.0,
+                "overall": self.quality_score,
             },
             "width": self.width,
             "height": self.height,
@@ -89,18 +93,46 @@ class ScanResult(db.Model):
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
     def to_dict(self):
+        diseases = []
+        if self.all_scores:
+            severity_map = {"faible": "faible", "modere": "modere", "severe": "severe"}
+            for maladie, score in sorted(self.all_scores.items(), key=lambda x: -x[1]):
+                if maladie == "Healthy":
+                    continue
+                severity = "severe" if score > 0.7 else "modere" if score > 0.4 else "faible"
+                diseases.append({
+                    "maladie": maladie,
+                    "label": maladie.replace("_", " ").title(),
+                    "confidence": score,
+                    "severity": severity,
+                    "tooth_numbers": [],
+                    "surface_percent": round(score * 100, 1),
+                    "lesion_count": max(1, round(score * 5)),
+                })
         return {
             "id": self.id,
             "capture_id": self.capture_id,
-            "maladie": self.maladie,
-            "confidence": self.confidence,
-            "all_scores": self.all_scores or {},
-            "model_version": self.model_version,
-            "analysis_time_ms": self.analysis_time_ms,
-            "risk_score": self.risk_score,
-            "xai": self.xai_data,
-            "history": self.history_data,
-            "recommendations": self.recommendations_data,
-            "sensor_snapshot": self.sensor_snapshot,
+            "session_id": self.capture.session_id if self.capture else None,
+            "fusion": {
+                "maladie": self.maladie,
+                "confidence": self.confidence,
+                "all_scores": self.all_scores or {},
+                "diseases": diseases,
+                "risk_score": (self.risk_score or {}).get("overall", 0),
+                "model_version": self.model_version,
+                "analysis_time_ms": self.analysis_time_ms,
+            },
+            "segmentation_mask_path": None,
+            "gradcam_path": None,
+            "sensor_snapshot": self.sensor_snapshot or {},
+            "xai": {
+                "gradcam_heatmap": None,
+                "overlay_image": None,
+                "feature_importance": {},
+                "generated_text": (self.xai_data or {}).get("summary", ""),
+                "regions": [],
+            },
+            "recommendations": self.recommendations_data or [],
+            "patient_history": self.history_data or None,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }

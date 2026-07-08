@@ -22,6 +22,11 @@ class NotificationService:
         )
         db.session.add(notif)
         db.session.commit()
+        try:
+            from app.websocket import emit_notification
+            emit_notification(user_id, notif.to_dict())
+        except Exception:
+            pass
         return notif
 
     @staticmethod

@@ -189,9 +189,35 @@ def get_hardware_status():
         rpi["status"], camera["status"], opencv["status"], tflite["status"], yolo["status"],
     )
 
+    COMPONENT_META = {
+        "raspberry_pi": {"name": "raspberry_pi", "label": "Raspberry Pi"},
+        "camera": {"name": "camera", "label": "Caméra"},
+        "arduino": {"name": "arduino", "label": "Arduino"},
+        "opencv": {"name": "opencv", "label": "OpenCV"},
+        "tflite": {"name": "tflite", "label": "TensorFlow Lite"},
+        "yolo": {"name": "yolo", "label": "YOLOv8"},
+        "websocket": {"name": "websocket", "label": "WebSocket"},
+    }
+
+    components_list = []
+    for key, data in all_components.items():
+        meta = COMPONENT_META.get(key, {"name": key, "label": key})
+        components_list.append({
+            "name": meta["name"],
+            "label": meta["label"],
+            "status": data["status"],
+            "message": data.get("message", ""),
+        })
+    for sensor_key, sensor_data in sensors.items():
+        components_list.append({
+            "name": sensor_key,
+            "label": f"Capteur {sensor_key}",
+            "status": sensor_data["status"],
+            "message": sensor_data.get("message", ""),
+        })
+
     return jsonify({
-        **all_components,
-        "sensors": sensors,
+        "components": components_list,
         "allReady": all_ready,
         "overall_status": worst_status,
     })
