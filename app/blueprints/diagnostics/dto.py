@@ -12,3 +12,4 @@ class DiagnosticUpdateSchema(Schema):
     maladie = fields.String(allow_none=True, validate=validate.Length(max=200))
     status = fields.String(allow_none=True, validate=validate.OneOf(['en_attente', 'confirme', 'rejete']))
     notes = fields.String(allow_none=True)
+    confidence_score = fields.Float(allow_none=True)

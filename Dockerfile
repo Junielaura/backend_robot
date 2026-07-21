@@ -1,8 +1,9 @@
-FROM python:3.12-slim-bookworm
+FROM python:3.10-slim-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev \
     gcc \
+    python3-dev \
     libcairo2 \
     libpango-1.0-0 \
     libpangocairo-1.0-0 \

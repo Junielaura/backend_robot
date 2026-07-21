@@ -1,7 +1,6 @@
 """Seed database with initial data."""
 from app.extensions import db
 from app.models.user import User
-from werkzeug.security import generate_password_hash
 
 
 def seed_all():
@@ -9,16 +8,21 @@ def seed_all():
 
 
 def _ensure_admin():
-    existing = User.query.filter_by(email='admin@gmail.com').first()
-    if existing:
+    admin = User.query.filter_by(email='admin@gmail.com').first()
+    if admin:
+        if not admin.password_hash or not admin.check_password('Admin'):
+            admin.set_password('Admin')
+        if admin.role != 'admin':
+            admin.role = 'admin'
+        db.session.commit()
         return
 
     admin = User(
         email='admin@gmail.com',
-        password=generate_password_hash('Admin'),
         full_name='Admin',
         role='admin',
         is_active=True,
     )
+    admin.set_password('Admin')
     db.session.add(admin)
     db.session.commit()

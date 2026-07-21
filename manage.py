@@ -29,12 +29,12 @@ def seed_db():
 def create_admin():
     from app.services.auth_service import AuthService
     with app.app_context():
-        user, error = AuthService.create_user(
-            email='admin@gmail.com',
-            password='Admin',
-            full_name='Admin',
-            role='admin',
-        )
+        user, error = AuthService().create_user({
+            'email': 'admin@gmail.com',
+            'password': 'Admin',
+            'full_name': 'Admin',
+            'role': 'admin',
+        })
         if error:
             print(f'Error: {error}')
         else:

@@ -43,16 +43,49 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
       UPLOAD_FOLDER: /app/uploads
       LOG_DIR: /app/logs
+      AI_MODELS_DIR: /app/models
+      TFLITE_SERVER_URL: http://tflite_server:5001
     volumes:
       - uploads_data:/app/uploads
       - logs_data:/app/logs
-    devices:
-      - /dev/ttyACM0:/dev/ttyACM0
+      - ../models_local:/app/models:ro
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+      tflite_server:
+        condition: service_started
+    restart: unless-stopped
+
+  tflite_server:
+    build: .
+    container_name: dental-tflite
+    ports:
+      - "5001:5001"
+    command: python tflite_server.py
+    environment:
+      MODELS_DIR: /app/models
+      TFLITE_SERVER_URL: http://tflite_server:5001
+    volumes:
+      - ../models_local:/app/models:ro
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../frontend_robot
+      dockerfile: Dockerfile
+    container_name: dental-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:5000/api
+      NEXT_PUBLIC_SOCKET_URL: http://localhost:5000
+      NEXT_PUBLIC_WS_URL: http://localhost:5000/
+      NEXT_PUBLIC_APIDOCS_URL: http://localhost:5000/apidocs/
+      NEXT_PUBLIC_USE_LOCAL_CAMERA: "true"
+    depends_on:
+      - backend
     restart: unless-stopped
 
   celery_worker:
@@ -70,14 +103,19 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
       UPLOAD_FOLDER: /app/uploads
       LOG_DIR: /app/logs
+      AI_MODELS_DIR: /app/models
+      TFLITE_SERVER_URL: http://tflite_server:5001
     volumes:
       - uploads_data:/app/uploads
       - logs_data:/app/logs
+      - ../models_local:/app/models:ro
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+      tflite_server:
+        condition: service_started
     restart: unless-stopped
 
   celery_beat:

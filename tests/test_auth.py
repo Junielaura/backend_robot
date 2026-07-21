@@ -19,7 +19,7 @@ def test_login_invalid_password(client, admin_user):
     assert resp.status_code == 401
 
 
-def test_login_invalid_email(client):
+def test_login_invalid_email(client, db):
     resp = client.post('/api/auth/login', json={
         'email': 'inconnu@test.com',
         'password': 'Password@123',
@@ -27,7 +27,7 @@ def test_login_invalid_email(client):
     assert resp.status_code == 401
 
 
-def test_login_validation_error(client):
+def test_login_validation_error(client, db):
     resp = client.post('/api/auth/login', json={
         'email': 'invalid-email',
         'password': '',

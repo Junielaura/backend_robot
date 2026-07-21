@@ -17,8 +17,8 @@ class Config:
     CORS_ORIGINS = os.environ.get('CORS_ORIGINS', 'http://localhost:3000').split(',')
     UPLOAD_FOLDER = os.environ.get('UPLOAD_FOLDER', './uploads')
     MAX_CONTENT_LENGTH = int(os.environ.get('MAX_CONTENT_LENGTH', 10485760))
-    RPI_SERIAL_PORT = os.environ.get('RPI_SERIAL_PORT', '/dev/ttyACM0')
-    RPI_BAUD_RATE = int(os.environ.get('RPI_BAUD_RATE', 115200))
+    SERIAL_PORT = os.environ.get('SERIAL_PORT', '')
+    SERIAL_BAUD_RATE = int(os.environ.get('SERIAL_BAUD_RATE', 115200))
 
     CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'redis://localhost:6379/0')
     CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'redis://localhost:6379/0')
@@ -39,6 +39,9 @@ class Config:
         'auth/refresh': '20/minute',
         'monitoring/record': '60/minute',
         'images/upload': '10/minute',
+        'scan/start-session': '10/minute',
+        'scan/capture': '20/minute',
+        'scan/analyze': '10/minute',
     }
 
 

@@ -69,8 +69,15 @@ class TestCircuitBreaker:
             cb.call(fail)
 
         time.sleep(0.15)
-        assert cb.state == CircuitState.HALF_OPEN, f"Expected HALF_OPEN, got {cb.state}"
+        # Transition to HALF_OPEN happens lazily on the next call (recovery timeout elapsed)
+        assert cb.state == CircuitState.OPEN
 
+        # First probe call transitions to HALF_OPEN, executes, fails → re-opens (raises original error)
+        with pytest.raises(ValueError):
+            cb.call(fail)
+        assert cb.state == CircuitState.OPEN
+
+        # A second probe is blocked because half_open_max_calls (1) is exhausted
         with pytest.raises(CircuitBreakerOpenError):
             cb.call(fail)
 

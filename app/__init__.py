@@ -131,6 +131,18 @@ def _configure_rate_limits(app):
             for rule in app.url_map.iter_rules():
                 if rule.endpoint == 'images.upload_image':
                     limiter.limit(limit_str)(app.view_functions['images.upload_image'])
+        elif route == 'scan/start-session':
+            for rule in app.url_map.iter_rules():
+                if rule.endpoint == 'scan.start_session':
+                    limiter.limit(limit_str)(app.view_functions['scan.start_session'])
+        elif route == 'scan/capture':
+            for rule in app.url_map.iter_rules():
+                if rule.endpoint == 'scan.capture_image':
+                    limiter.limit(limit_str)(app.view_functions['scan.capture_image'])
+        elif route == 'scan/analyze':
+            for rule in app.url_map.iter_rules():
+                if rule.endpoint == 'scan.analyze_image':
+                    limiter.limit(limit_str)(app.view_functions['scan.analyze_image'])
 
 
 def _init_celery(app):

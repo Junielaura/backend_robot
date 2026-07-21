@@ -1,5 +1,6 @@
 from typing import Optional, Tuple
 from flask_jwt_extended import create_access_token, create_refresh_token
+from werkzeug.security import generate_password_hash
 from app.repositories import UserRepository
 from app.models.user import User, UserRole
 from app.services.audit_service import AuditService
@@ -71,13 +72,12 @@ class AuthService:
             return None, 'Un utilisateur avec cet email existe déjà'
         if data.get('role') not in [r.value for r in UserRole]:
             return None, f"Rôle invalide. Choisir parmi: {', '.join([r.value for r in UserRole])}"
+        password = data.get('password', 'Default@123')
         user = self.user_repo.create(
             email=email,
+            password_hash=generate_password_hash(password),
             full_name=data['full_name'],
             role=data['role'],
             phone=data.get('phone'),
         )
-        user.set_password(data.get('password', 'Default@123'))
-        from app.extensions import db
-        db.session.commit()
         return user, None

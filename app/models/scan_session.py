@@ -18,9 +18,11 @@ class ScanSession(db.Model):
     def to_dict(self):
         return {
             "id": self.id,
+            "session_id": self.id,
             "patient_id": self.patient_id,
             "user_id": self.user_id,
             "status": self.status,
+            "device_id": self.raspberry_pi_id,
             "started_at": self.started_at.isoformat() if self.started_at else None,
             "ended_at": self.ended_at.isoformat() if self.ended_at else None,
             "raspberry_pi_id": self.raspberry_pi_id,
@@ -87,6 +89,8 @@ class ScanResult(db.Model):
     analysis_time_ms = db.Column(db.Integer, default=0)
     risk_score = db.Column(db.JSON, nullable=True)
     xai_data = db.Column(db.JSON, nullable=True)
+    segmentation_mask_path = db.Column(db.String(512), nullable=True)
+    gradcam_path = db.Column(db.String(512), nullable=True)
     history_data = db.Column(db.JSON, nullable=True)
     recommendations_data = db.Column(db.JSON, nullable=True)
     sensor_snapshot = db.Column(db.JSON, nullable=True)
@@ -122,12 +126,12 @@ class ScanResult(db.Model):
                 "model_version": self.model_version,
                 "analysis_time_ms": self.analysis_time_ms,
             },
-            "segmentation_mask_path": None,
-            "gradcam_path": None,
+            "segmentation_mask_url": f"/api/images/scan/{self.capture_id}/mask" if self.segmentation_mask_path else None,
+            "gradcam_url": f"/api/images/scan/{self.capture_id}/gradcam" if self.gradcam_path else None,
             "sensor_snapshot": self.sensor_snapshot or {},
             "xai": {
-                "gradcam_heatmap": None,
-                "overlay_image": None,
+                "gradcam_heatmap": f"/api/images/scan/{self.capture_id}/gradcam" if self.gradcam_path else None,
+                "overlay_image": f"/api/images/scan/{self.capture_id}/gradcam" if self.gradcam_path else None,
                 "feature_importance": {},
                 "generated_text": (self.xai_data or {}).get("summary", ""),
                 "regions": [],

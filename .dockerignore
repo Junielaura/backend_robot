@@ -11,6 +11,9 @@ venv/
 env/
 tests/
 raspberry/
+rpi_service/
+models_v2/
 *.md
 nginx.conf
 docker-compose.yml
+.dockerignore

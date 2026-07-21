@@ -5,8 +5,8 @@ import json
 import random
 import logging
 from flask import request
-from flask_socketio import Namespace, emit, join_room, leave_room
-from flask_jwt_extended import decode_token, verify_jwt_in_request
+from flask_socketio import emit, join_room, leave_room
+from flask_jwt_extended import decode_token
 from jwt import ExpiredSignatureError, InvalidTokenError
 
 logger = logging.getLogger(__name__)
@@ -21,105 +21,141 @@ def _verify_token(token: str) -> dict | None:
         return None
 
 
-class CameraNamespace(Namespace):
-    def on_connect(self):
-        token = request.args.get("token")
-        user_id = _verify_token(token)
-        if not user_id:
-            return False
-        join_room(f"user_{user_id}")
-        logger.info("WS /camera connected: user=%s", user_id)
+def register_socketio_handlers(socketio):
+    """Register all Socket.IO event handlers."""
 
-    def on_disconnect(self):
+    def _verify_ws_token(token: str):
+        if not token:
+            return None
+        try:
+            decoded = decode_token(token)
+            return decoded.get("sub")
+        except Exception:
+            return None
+
+    def _get_ws_token():
+        token = request.args.get("token")
+        if not token:
+            token = request.headers.get("Authorization", "").replace("Bearer ", "")
+        if not token:
+            try:
+                token = request.auth.get("token")
+            except Exception:
+                pass
+        return token
+
+    def _connect(namespace: str):
+        token = _get_ws_token()
+        user_id = _verify_ws_token(token)
+        if not user_id:
+            logger.warning("WS %s rejected", namespace)
+            return False
+        from flask_socketio import join_room
+        room = f"notif_{user_id}" if namespace == "/notifications" else f"user_{user_id}"
+        join_room(room)
+        logger.info("WS %s connected: user=%s", namespace, user_id)
+
+    # --- /camera namespace ---
+    @socketio.on("connect", namespace="/camera")
+    def camera_connect():
+        return _connect("/camera")
+
+    @socketio.on("disconnect", namespace="/camera")
+    def camera_disconnect():
         logger.info("WS /camera disconnected")
 
-    def on_pause(self, data):
+    @socketio.on("pause", namespace="/camera")
+    def camera_pause(data):
+        from flask_socketio import emit
         emit("camera_paused", {"paused": True}, to=request.sid)
 
-    def on_resume(self, data):
+    @socketio.on("resume", namespace="/camera")
+    def camera_resume(data):
+        from flask_socketio import emit
         emit("camera_resumed", {"paused": False}, to=request.sid)
 
-    def on_capture(self, data):
+    @socketio.on("capture", namespace="/camera")
+    def camera_capture(data):
+        from flask_socketio import emit
         emit("capture_triggered", {"timestamp": time.time()}, to=request.sid)
 
-    def on_zoom(self, data):
+    @socketio.on("zoom", namespace="/camera")
+    def camera_zoom(data):
+        from flask_socketio import emit
         level = data.get("level", 1)
         emit("zoom_changed", {"level": max(1, min(4, level))}, to=request.sid)
 
-    def on_frame(self, data):
+    @socketio.on("frame", namespace="/camera")
+    def camera_frame(data):
+        from flask_socketio import emit
         emit("frame", data, broadcast=False, to=request.sid)
 
+    # --- /sensors namespace ---
+    @socketio.on("connect", namespace="/sensors")
+    def sensors_connect():
+        return _connect("/sensors")
 
-class SensorNamespace(Namespace):
-    def on_connect(self):
-        token = request.args.get("token")
-        user_id = _verify_token(token)
-        if not user_id:
-            return False
-        join_room(f"user_{user_id}")
-        logger.info("WS /sensors connected: user=%s", user_id)
-
-    def on_disconnect(self):
+    @socketio.on("disconnect", namespace="/sensors")
+    def sensors_disconnect():
         logger.info("WS /sensors disconnected")
 
-    def on_subscribe(self, data):
+    @socketio.on("subscribe", namespace="/sensors")
+    def sensors_subscribe(data):
+        from flask_socketio import join_room, emit
         sensor_types = data.get("sensors", [])
         for s in sensor_types:
             join_room(f"sensor_{s}")
         emit("subscribed", {"sensors": sensor_types}, to=request.sid)
 
-    def on_unsubscribe(self, data):
+    @socketio.on("unsubscribe", namespace="/sensors")
+    def sensors_unsubscribe(data):
+        from flask_socketio import leave_room, emit
         sensor_types = data.get("sensors", [])
         for s in sensor_types:
             leave_room(f"sensor_{s}")
         emit("unsubscribed", {"sensors": sensor_types}, to=request.sid)
 
+    # --- /inference namespace ---
+    def _emit_progress(socketio, sid, stage, progress, result=None, error=None):
+        payload = {"stage": stage, "progress": progress, "result": result, "error": error}
+        socketio.emit("inference_progress", payload, to=sid, namespace="/inference")
 
-class InferenceNamespace(Namespace):
-    def _emit_progress(self, stage, progress, result=None, error=None):
-        payload = {
-            "stage": stage,
-            "progress": progress,
-            "result": result,
-            "error": error,
-        }
-        emit("inference_progress", payload, to=request.sid)
+    @socketio.on("connect", namespace="/inference")
+    def inference_connect():
+        return _connect("/inference")
 
-    def on_connect(self):
-        token = request.args.get("token")
-        user_id = _verify_token(token)
-        if not user_id:
-            return False
-        join_room(f"user_{user_id}")
-        logger.info("WS /inference connected: user=%s", user_id)
-
-    def on_disconnect(self):
+    @socketio.on("disconnect", namespace="/inference")
+    def inference_disconnect():
         logger.info("WS /inference disconnected")
 
-    def on_start_analysis(self, data):
+    @socketio.on("start_analysis", namespace="/inference")
+    def inference_start_analysis(data):
         image_id = data.get("image_id")
         if not image_id:
-            emit("error", {"message": "image_id required"}, to=request.sid)
+            from flask_socketio import emit
+            emit("error", {"message": "image_id required"}, to=request.sid, namespace="/inference")
             return
-        self._emit_progress("preprocessing", 0)
+
+        sid = request.sid
+        _emit_progress(socketio, sid, "preprocessing", 0)
         time.sleep(0.3)
-        self._emit_progress("preprocessing", 100)
+        _emit_progress(socketio, sid, "preprocessing", 100)
 
-        self._emit_progress("detection", 0)
+        _emit_progress(socketio, sid, "detection", 0)
         time.sleep(0.5)
-        self._emit_progress("detection", 100)
+        _emit_progress(socketio, sid, "detection", 100)
 
-        self._emit_progress("segmentation", 0)
+        _emit_progress(socketio, sid, "segmentation", 0)
         time.sleep(0.7)
-        self._emit_progress("segmentation", 100)
+        _emit_progress(socketio, sid, "segmentation", 100)
 
-        self._emit_progress("classification", 0)
+        _emit_progress(socketio, sid, "classification", 0)
         time.sleep(0.6)
-        self._emit_progress("classification", 100)
+        _emit_progress(socketio, sid, "classification", 100)
 
-        self._emit_progress("gradcam", 0)
+        _emit_progress(socketio, sid, "gradcam", 0)
         time.sleep(0.4)
-        self._emit_progress("gradcam", 100)
+        _emit_progress(socketio, sid, "gradcam", 100)
 
         diseases = ["carie_dentaire", "gingivite", "parodontite"]
         primary = random.choice(diseases)
@@ -129,47 +165,43 @@ class InferenceNamespace(Namespace):
             "confidence": confidence,
             "risk_score": min(100, int(confidence * 60 + 20)),
         }
-        self._emit_progress("fusion", 0)
+        _emit_progress(socketio, sid, "fusion", 0)
         time.sleep(0.2)
-        self._emit_progress("fusion", 100, result=result)
+        _emit_progress(socketio, sid, "fusion", 100, result=result)
 
-        self._emit_progress("complete", 100, result=result)
-        emit("analysis_complete", {"result": result}, to=request.sid)
+        _emit_progress(socketio, sid, "complete", 100, result=result)
+        socketio.emit("analysis_complete", {"result": result}, to=sid, namespace="/inference")
 
-    def on_stage_complete(self, data):
+    @socketio.on("stage_complete", namespace="/inference")
+    def inference_stage_complete(data):
         stage = data.get("stage")
         result = data.get("result", {})
-        emit("stage_update", {"stage": stage, "status": "done", "result": result}, broadcast=False, to=request.sid)
+        socketio.emit("stage_update", {"stage": stage, "status": "done", "result": result}, to=request.sid, namespace="/inference")
 
+    # --- /notifications namespace ---
+    @socketio.on("connect", namespace="/notifications")
+    def notif_connect():
+        return _connect("/notifications")
 
-class NotificationNamespace(Namespace):
-    def on_connect(self):
-        token = request.args.get("token")
-        user_id = _verify_token(token)
-        if not user_id:
-            return False
-        join_room(f"notif_{user_id}")
-        logger.info("WS /notifications connected: user=%s", user_id)
-
-    def on_disconnect(self):
+    @socketio.on("disconnect", namespace="/notifications")
+    def notif_disconnect():
         logger.info("WS /notifications disconnected")
 
-    def on_mark_read(self, data):
+    @socketio.on("mark_read", namespace="/notifications")
+    def notif_mark_read(data):
+        from flask_socketio import emit
         notification_id = data.get("id")
         if notification_id:
-            emit("notification_read", {"id": notification_id}, to=request.sid)
+            emit("notification_read", {"id": notification_id}, to=request.sid, namespace="/notifications")
 
-
-def emit_notification(user_id: int, notification: dict):
-    """Envoyer une notification en temps réel à un utilisateur connecté."""
-    socketio.emit("new_notification", notification, room=f"notif_{user_id}", namespace="/notifications")
+    logger.info("SocketIO handlers registered for 4 namespaces")
 
 
 from flask_socketio import SocketIO
 
 socketio = SocketIO(
     cors_allowed_origins=os.environ.get("CORS_ORIGINS", "*").split(","),
-    async_mode="eventlet",
+    async_mode="threading",
     logger=True,
     engineio_logger=False,
     ping_timeout=30,
@@ -179,9 +211,6 @@ socketio = SocketIO(
 
 def init_socketio(app):
     socketio.init_app(app)
-    socketio.register_namespace(CameraNamespace("/camera"))
-    socketio.register_namespace(SensorNamespace("/sensors"))
-    socketio.register_namespace(InferenceNamespace("/inference"))
-    socketio.register_namespace(NotificationNamespace("/notifications"))
+    register_socketio_handlers(socketio)
     logger.info("SocketIO initialized with 4 namespaces: /camera, /sensors, /inference, /notifications")
     return socketio

@@ -3368,3 +3368,952 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/laura/projet_dent
 2026-07-04 04:45:59,988 | INFO     | app.blueprints.scan.routes | routes:188 | Capture 1 for session 1: quality=0.0
 2026-07-04 04:46:00,619 | INFO     | app.blueprints.scan.routes | routes:108 | Scan session started: id=1 for patient 1
 2026-07-04 04:46:01,428 | INFO     | app.blueprints.scan.routes | routes:108 | Scan session started: id=1 for patient 1
+2026-07-20 11:48:21,959 | INFO     | app | logging_config:42 | Logging configured | level=INFO | dir=./logs
+2026-07-20 11:48:22,126 | INFO     | app | __init__:113 | Rate limit applied: auth/login -> 10/minute
+2026-07-20 11:48:22,544 | INFO     | app | __init__:152 | Celery initialized | broker=redis://localhost:6379/0
+2026-07-20 11:48:23,215 | INFO     | app.websocket | websocket:197 | SocketIO handlers registered for 4 namespaces
+2026-07-20 11:48:23,215 | INFO     | app.websocket | websocket:215 | SocketIO initialized with 4 namespaces: /camera, /sensors, /inference, /notifications
+2026-07-20 11:48:23,215 | INFO     | app | __init__:161 | WebSocket initialized
+2026-07-20 11:48:23,460 | INFO     | app | __init__:102 | Application created | env=testing
+2026-07-20 11:48:24,488 | ERROR    | app.middleware.error_handler | error_handler:91 | Erreur non gérée: (sqlite3.OperationalError) no such table: users
+[SQL: SELECT users.id AS users_id, users.email AS users_email, users.password_hash AS users_password_hash, users.full_name AS users_full_name, users.role AS users_role, users.phone AS users_phone, users.is_active AS users_is_active, users.last_login_at AS users_last_login_at, users.created_at AS users_created_at, users.updated_at AS users_updated_at 
+FROM users 
+WHERE users.email = ?
+ LIMIT ? OFFSET ?]
+[parameters: ('inconnu@test.com', 1, 0)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+Traceback (most recent call last):
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 951, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: users
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/laura/projet_dental/backend_robot/app/blueprints/auth/routes.py", line 50, in login
+    result, error = auth_service.login(
+                    ~~~~~~~~~~~~~~~~~~^
+        data['email'], data['password'],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ip_address=request.remote_addr,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        user_agent=request.headers.get('User-Agent'),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/projet_dental/backend_robot/app/services/auth_service.py", line 15, in login
+    user = self.user_repo.get_by_email(email.strip().lower())
+  File "/home/laura/projet_dental/backend_robot/app/repositories/user_repository.py", line 11, in get_by_email
+    return User.query.filter_by(email=email).first()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/query.py", line 2759, in first
+    return self.limit(1)._iter().first()  # type: ignore
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/query.py", line 2857, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+                                                  ~~~~~~~~~~~~~~~~~~~~^
+        statement,
+        ^^^^^^^^^^
+        params,
+        ^^^^^^^
+        execution_options={"_sa_orm_load_options": self.load_options},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2365, in execute
+    return self._execute_internal(
+           ~~~~~~~~~~~~~~~~~~~~~~^
+        statement,
+        ^^^^^^^^^^
+    ...<4 lines>...
+        _add_event=_add_event,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2251, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self,
+        ^^^^^
+    ...<4 lines>...
+        conn,
+        ^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/context.py", line 306, in orm_execute_statement
+    result = conn.execute(
+        statement, params or {}, execution_options=execution_options
+    )
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1419, in execute
+    return meth(
+        self,
+        distilled_parameters,
+        execution_options or NO_OPTIONS,
+    )
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/sql/elements.py", line 526, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self, distilled_params, execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1641, in _execute_clauseelement
+    ret = self._execute_context(
+        dialect,
+    ...<8 lines>...
+        cache_hit=cache_hit,
+    )
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1846, in _execute_context
+    return self._exec_single_context(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        dialect, context, statement, parameters
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1986, in _exec_single_context
+    self._handle_dbapi_exception(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        e, str_statement, effective_parameters, cursor, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 2355, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 951, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: users
+[SQL: SELECT users.id AS users_id, users.email AS users_email, users.password_hash AS users_password_hash, users.full_name AS users_full_name, users.role AS users_role, users.phone AS users_phone, users.is_active AS users_is_active, users.last_login_at AS users_last_login_at, users.created_at AS users_created_at, users.updated_at AS users_updated_at 
+FROM users 
+WHERE users.email = ?
+ LIMIT ? OFFSET ?]
+[parameters: ('inconnu@test.com', 1, 0)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-07-20 12:01:59,461 | INFO     | app | logging_config:42 | Logging configured | level=INFO | dir=./logs
+2026-07-20 12:01:59,672 | INFO     | app | __init__:113 | Rate limit applied: auth/login -> 10/minute
+2026-07-20 12:02:00,104 | INFO     | app | __init__:152 | Celery initialized | broker=redis://localhost:6379/0
+2026-07-20 12:02:01,012 | INFO     | app.websocket | websocket:197 | SocketIO handlers registered for 4 namespaces
+2026-07-20 12:02:01,014 | INFO     | app.websocket | websocket:215 | SocketIO initialized with 4 namespaces: /camera, /sensors, /inference, /notifications
+2026-07-20 12:02:01,015 | INFO     | app | __init__:161 | WebSocket initialized
+2026-07-20 12:02:01,262 | INFO     | app | __init__:102 | Application created | env=testing
+2026-07-20 12:02:02,553 | ERROR    | app.middleware.error_handler | error_handler:91 | Erreur non gérée: (sqlite3.OperationalError) no such table: users
+[SQL: SELECT users.id AS users_id, users.email AS users_email, users.password_hash AS users_password_hash, users.full_name AS users_full_name, users.role AS users_role, users.phone AS users_phone, users.is_active AS users_is_active, users.last_login_at AS users_last_login_at, users.created_at AS users_created_at, users.updated_at AS users_updated_at 
+FROM users 
+WHERE users.email = ?
+ LIMIT ? OFFSET ?]
+[parameters: ('inconnu@test.com', 1, 0)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+Traceback (most recent call last):
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 951, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: users
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/laura/projet_dental/backend_robot/app/blueprints/auth/routes.py", line 50, in login
+    result, error = auth_service.login(
+                    ~~~~~~~~~~~~~~~~~~^
+        data['email'], data['password'],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ip_address=request.remote_addr,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        user_agent=request.headers.get('User-Agent'),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/projet_dental/backend_robot/app/services/auth_service.py", line 15, in login
+    user = self.user_repo.get_by_email(email.strip().lower())
+  File "/home/laura/projet_dental/backend_robot/app/repositories/user_repository.py", line 11, in get_by_email
+    return User.query.filter_by(email=email).first()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/query.py", line 2759, in first
+    return self.limit(1)._iter().first()  # type: ignore
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/query.py", line 2857, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+                                                  ~~~~~~~~~~~~~~~~~~~~^
+        statement,
+        ^^^^^^^^^^
+        params,
+        ^^^^^^^
+        execution_options={"_sa_orm_load_options": self.load_options},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2365, in execute
+    return self._execute_internal(
+           ~~~~~~~~~~~~~~~~~~~~~~^
+        statement,
+        ^^^^^^^^^^
+    ...<4 lines>...
+        _add_event=_add_event,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2251, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self,
+        ^^^^^
+    ...<4 lines>...
+        conn,
+        ^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/context.py", line 306, in orm_execute_statement
+    result = conn.execute(
+        statement, params or {}, execution_options=execution_options
+    )
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1419, in execute
+    return meth(
+        self,
+        distilled_parameters,
+        execution_options or NO_OPTIONS,
+    )
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/sql/elements.py", line 526, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self, distilled_params, execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1641, in _execute_clauseelement
+    ret = self._execute_context(
+        dialect,
+    ...<8 lines>...
+        cache_hit=cache_hit,
+    )
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1846, in _execute_context
+    return self._exec_single_context(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        dialect, context, statement, parameters
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1986, in _exec_single_context
+    self._handle_dbapi_exception(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        e, str_statement, effective_parameters, cursor, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 2355, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 951, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: users
+[SQL: SELECT users.id AS users_id, users.email AS users_email, users.password_hash AS users_password_hash, users.full_name AS users_full_name, users.role AS users_role, users.phone AS users_phone, users.is_active AS users_is_active, users.last_login_at AS users_last_login_at, users.created_at AS users_created_at, users.updated_at AS users_updated_at 
+FROM users 
+WHERE users.email = ?
+ LIMIT ? OFFSET ?]
+[parameters: ('inconnu@test.com', 1, 0)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-07-20 12:03:51,140 | INFO     | app | logging_config:42 | Logging configured | level=INFO | dir=./logs
+2026-07-20 12:04:01,787 | INFO     | app | __init__:113 | Rate limit applied: auth/login -> 10/minute
+2026-07-20 12:04:02,044 | INFO     | app | __init__:152 | Celery initialized | broker=redis://localhost:6379/0
+2026-07-20 12:04:02,503 | INFO     | app.websocket | websocket:197 | SocketIO handlers registered for 4 namespaces
+2026-07-20 12:04:02,504 | INFO     | app.websocket | websocket:215 | SocketIO initialized with 4 namespaces: /camera, /sensors, /inference, /notifications
+2026-07-20 12:04:02,504 | INFO     | app | __init__:161 | WebSocket initialized
+2026-07-20 12:04:02,685 | INFO     | app | __init__:102 | Application created | env=testing
+2026-07-20 12:04:26,815 | INFO     | app | logging_config:42 | Logging configured | level=INFO | dir=./logs
+2026-07-20 12:04:40,311 | INFO     | app | __init__:113 | Rate limit applied: auth/login -> 10/minute
+2026-07-20 12:04:40,713 | INFO     | app | __init__:152 | Celery initialized | broker=redis://localhost:6379/0
+2026-07-20 12:04:41,338 | INFO     | app.websocket | websocket:197 | SocketIO handlers registered for 4 namespaces
+2026-07-20 12:04:41,339 | INFO     | app.websocket | websocket:215 | SocketIO initialized with 4 namespaces: /camera, /sensors, /inference, /notifications
+2026-07-20 12:04:41,340 | INFO     | app | __init__:161 | WebSocket initialized
+2026-07-20 12:04:41,553 | INFO     | app | __init__:102 | Application created | env=testing
+2026-07-20 12:05:55,284 | INFO     | app | logging_config:42 | Logging configured | level=INFO | dir=./logs
+2026-07-20 12:05:55,579 | INFO     | app | __init__:113 | Rate limit applied: auth/login -> 10/minute
+2026-07-20 12:05:56,083 | INFO     | app | __init__:152 | Celery initialized | broker=redis://localhost:6379/0
+2026-07-20 12:05:56,788 | INFO     | app.websocket | websocket:197 | SocketIO handlers registered for 4 namespaces
+2026-07-20 12:05:56,788 | INFO     | app.websocket | websocket:215 | SocketIO initialized with 4 namespaces: /camera, /sensors, /inference, /notifications
+2026-07-20 12:05:56,788 | INFO     | app | __init__:161 | WebSocket initialized
+2026-07-20 12:05:57,051 | INFO     | app | __init__:102 | Application created | env=testing
+2026-07-20 12:05:58,364 | ERROR    | app.middleware.error_handler | error_handler:91 | Erreur non gérée: (sqlite3.OperationalError) no such table: users
+[SQL: SELECT users.id AS users_id, users.email AS users_email, users.password_hash AS users_password_hash, users.full_name AS users_full_name, users.role AS users_role, users.phone AS users_phone, users.is_active AS users_is_active, users.last_login_at AS users_last_login_at, users.created_at AS users_created_at, users.updated_at AS users_updated_at 
+FROM users 
+WHERE users.email = ?
+ LIMIT ? OFFSET ?]
+[parameters: ('inconnu@test.com', 1, 0)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+Traceback (most recent call last):
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 951, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: users
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/laura/projet_dental/backend_robot/app/blueprints/auth/routes.py", line 50, in login
+    result, error = auth_service.login(
+                    ~~~~~~~~~~~~~~~~~~^
+        data['email'], data['password'],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ip_address=request.remote_addr,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        user_agent=request.headers.get('User-Agent'),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/projet_dental/backend_robot/app/services/auth_service.py", line 15, in login
+    user = self.user_repo.get_by_email(email.strip().lower())
+  File "/home/laura/projet_dental/backend_robot/app/repositories/user_repository.py", line 11, in get_by_email
+    return User.query.filter_by(email=email).first()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/query.py", line 2759, in first
+    return self.limit(1)._iter().first()  # type: ignore
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/query.py", line 2857, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+                                                  ~~~~~~~~~~~~~~~~~~~~^
+        statement,
+        ^^^^^^^^^^
+        params,
+        ^^^^^^^
+        execution_options={"_sa_orm_load_options": self.load_options},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2365, in execute
+    return self._execute_internal(
+           ~~~~~~~~~~~~~~~~~~~~~~^
+        statement,
+        ^^^^^^^^^^
+    ...<4 lines>...
+        _add_event=_add_event,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2251, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self,
+        ^^^^^
+    ...<4 lines>...
+        conn,
+        ^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/context.py", line 306, in orm_execute_statement
+    result = conn.execute(
+        statement, params or {}, execution_options=execution_options
+    )
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1419, in execute
+    return meth(
+        self,
+        distilled_parameters,
+        execution_options or NO_OPTIONS,
+    )
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/sql/elements.py", line 526, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self, distilled_params, execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1641, in _execute_clauseelement
+    ret = self._execute_context(
+        dialect,
+    ...<8 lines>...
+        cache_hit=cache_hit,
+    )
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1846, in _execute_context
+    return self._exec_single_context(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        dialect, context, statement, parameters
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1986, in _exec_single_context
+    self._handle_dbapi_exception(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        e, str_statement, effective_parameters, cursor, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 2355, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 951, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: users
+[SQL: SELECT users.id AS users_id, users.email AS users_email, users.password_hash AS users_password_hash, users.full_name AS users_full_name, users.role AS users_role, users.phone AS users_phone, users.is_active AS users_is_active, users.last_login_at AS users_last_login_at, users.created_at AS users_created_at, users.updated_at AS users_updated_at 
+FROM users 
+WHERE users.email = ?
+ LIMIT ? OFFSET ?]
+[parameters: ('inconnu@test.com', 1, 0)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-07-20 12:05:58,919 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:05:59,455 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (3 failures, last: boom)
+2026-07-20 12:05:59,457 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:05:59,462 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:05:59,523 | INFO     | app.middleware.circuit_breaker | circuit_breaker:46 | Circuit test → half-open (recovery timeout expired)
+2026-07-20 12:05:59,524 | INFO     | app.middleware.circuit_breaker | circuit_breaker:66 | Circuit test → closed (probe succeeded)
+2026-07-20 12:05:59,528 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:05:59,687 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:05:59,688 | INFO     | app.middleware.circuit_breaker | circuit_breaker:98 | Circuit test manually reset
+2026-07-20 12:06:03,091 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:06:03,114 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:06:03,612 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:06:04,148 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:06:13,775 | WARNING  | app.ai.quality | quality:37 | Quality analysis image decode failed: Could not decode image
+2026-07-20 12:06:14,774 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:06:16,855 | INFO     | app.blueprints.scan.routes | routes:78 | Pre-scan checks: all_passed=True
+2026-07-20 12:06:16,875 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:06:17,405 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:06:19,009 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:06:20,213 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:06:21,611 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:06:22,187 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:06:23,303 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:13:06,803 | INFO     | app | logging_config:42 | Logging configured | level=INFO | dir=./logs
+2026-07-20 12:13:21,858 | INFO     | app | __init__:113 | Rate limit applied: auth/login -> 10/minute
+2026-07-20 12:13:22,399 | INFO     | app | __init__:152 | Celery initialized | broker=redis://localhost:6379/0
+2026-07-20 12:13:23,074 | INFO     | app.websocket | websocket:197 | SocketIO handlers registered for 4 namespaces
+2026-07-20 12:13:23,075 | INFO     | app.websocket | websocket:215 | SocketIO initialized with 4 namespaces: /camera, /sensors, /inference, /notifications
+2026-07-20 12:13:23,075 | INFO     | app | __init__:161 | WebSocket initialized
+2026-07-20 12:13:23,318 | INFO     | app | __init__:102 | Application created | env=testing
+2026-07-20 12:13:23,988 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:13:24,021 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:13:24,719 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:13:25,438 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:13:25,926 | INFO     | app.blueprints.scan.routes | routes:78 | Pre-scan checks: all_passed=True
+2026-07-20 12:13:25,964 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:13:26,496 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:13:28,236 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:13:29,356 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:13:30,625 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:13:31,191 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:13:32,289 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:13:32,328 | ERROR    | app.middleware.error_handler | error_handler:91 | Erreur non gérée: (sqlite3.OperationalError) no such table: users
+[SQL: SELECT users.id AS users_id, users.email AS users_email, users.password_hash AS users_password_hash, users.full_name AS users_full_name, users.role AS users_role, users.phone AS users_phone, users.is_active AS users_is_active, users.last_login_at AS users_last_login_at, users.created_at AS users_created_at, users.updated_at AS users_updated_at 
+FROM users 
+WHERE users.email = ?
+ LIMIT ? OFFSET ?]
+[parameters: ('inconnu@test.com', 1, 0)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+Traceback (most recent call last):
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 951, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: users
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/laura/projet_dental/backend_robot/app/blueprints/auth/routes.py", line 50, in login
+    result, error = auth_service.login(
+                    ~~~~~~~~~~~~~~~~~~^
+        data['email'], data['password'],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ip_address=request.remote_addr,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        user_agent=request.headers.get('User-Agent'),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/projet_dental/backend_robot/app/services/auth_service.py", line 15, in login
+    user = self.user_repo.get_by_email(email.strip().lower())
+  File "/home/laura/projet_dental/backend_robot/app/repositories/user_repository.py", line 11, in get_by_email
+    return User.query.filter_by(email=email).first()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/query.py", line 2759, in first
+    return self.limit(1)._iter().first()  # type: ignore
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/query.py", line 2857, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+                                                  ~~~~~~~~~~~~~~~~~~~~^
+        statement,
+        ^^^^^^^^^^
+        params,
+        ^^^^^^^
+        execution_options={"_sa_orm_load_options": self.load_options},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2365, in execute
+    return self._execute_internal(
+           ~~~~~~~~~~~~~~~~~~~~~~^
+        statement,
+        ^^^^^^^^^^
+    ...<4 lines>...
+        _add_event=_add_event,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2251, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self,
+        ^^^^^
+    ...<4 lines>...
+        conn,
+        ^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/context.py", line 306, in orm_execute_statement
+    result = conn.execute(
+        statement, params or {}, execution_options=execution_options
+    )
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1419, in execute
+    return meth(
+        self,
+        distilled_parameters,
+        execution_options or NO_OPTIONS,
+    )
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/sql/elements.py", line 526, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self, distilled_params, execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1641, in _execute_clauseelement
+    ret = self._execute_context(
+        dialect,
+    ...<8 lines>...
+        cache_hit=cache_hit,
+    )
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1846, in _execute_context
+    return self._exec_single_context(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        dialect, context, statement, parameters
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1986, in _exec_single_context
+    self._handle_dbapi_exception(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        e, str_statement, effective_parameters, cursor, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 2355, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 951, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: users
+[SQL: SELECT users.id AS users_id, users.email AS users_email, users.password_hash AS users_password_hash, users.full_name AS users_full_name, users.role AS users_role, users.phone AS users_phone, users.is_active AS users_is_active, users.last_login_at AS users_last_login_at, users.created_at AS users_created_at, users.updated_at AS users_updated_at 
+FROM users 
+WHERE users.email = ?
+ LIMIT ? OFFSET ?]
+[parameters: ('inconnu@test.com', 1, 0)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-07-20 12:14:08,400 | INFO     | app | logging_config:42 | Logging configured | level=INFO | dir=./logs
+2026-07-20 12:14:18,506 | INFO     | app | __init__:113 | Rate limit applied: auth/login -> 10/minute
+2026-07-20 12:14:19,038 | INFO     | app | __init__:152 | Celery initialized | broker=redis://localhost:6379/0
+2026-07-20 12:14:19,958 | INFO     | app.websocket | websocket:197 | SocketIO handlers registered for 4 namespaces
+2026-07-20 12:14:19,960 | INFO     | app.websocket | websocket:215 | SocketIO initialized with 4 namespaces: /camera, /sensors, /inference, /notifications
+2026-07-20 12:14:19,961 | INFO     | app | __init__:161 | WebSocket initialized
+2026-07-20 12:14:20,197 | INFO     | app | __init__:102 | Application created | env=testing
+2026-07-20 12:14:21,251 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:14:42,023 | INFO     | app | logging_config:42 | Logging configured | level=INFO | dir=./logs
+2026-07-20 12:14:55,624 | INFO     | app | __init__:113 | Rate limit applied: auth/login -> 10/minute
+2026-07-20 12:14:56,026 | INFO     | app | __init__:152 | Celery initialized | broker=redis://localhost:6379/0
+2026-07-20 12:14:57,145 | INFO     | app.websocket | websocket:197 | SocketIO handlers registered for 4 namespaces
+2026-07-20 12:14:57,145 | INFO     | app.websocket | websocket:215 | SocketIO initialized with 4 namespaces: /camera, /sensors, /inference, /notifications
+2026-07-20 12:14:57,146 | INFO     | app | __init__:161 | WebSocket initialized
+2026-07-20 12:14:57,416 | INFO     | app | __init__:102 | Application created | env=testing
+2026-07-20 12:14:58,284 | INFO     | app.blueprints.scan.routes | routes:78 | Pre-scan checks: all_passed=True
+2026-07-20 12:14:59,429 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:15:00,176 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:15:01,550 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:15:02,295 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:15:03,104 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:15:03,614 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:15:04,431 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:15:04,451 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (3 failures, last: boom)
+2026-07-20 12:15:04,452 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:15:04,456 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:15:04,517 | INFO     | app.middleware.circuit_breaker | circuit_breaker:46 | Circuit test → half-open (recovery timeout expired)
+2026-07-20 12:15:04,517 | INFO     | app.middleware.circuit_breaker | circuit_breaker:66 | Circuit test → closed (probe succeeded)
+2026-07-20 12:15:04,519 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:15:04,683 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:15:04,684 | INFO     | app.middleware.circuit_breaker | circuit_breaker:98 | Circuit test manually reset
+2026-07-20 12:15:05,163 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:15:05,181 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:15:05,591 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:15:06,016 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:15:25,805 | INFO     | app | logging_config:42 | Logging configured | level=INFO | dir=./logs
+2026-07-20 12:15:38,606 | INFO     | app | __init__:113 | Rate limit applied: auth/login -> 10/minute
+2026-07-20 12:15:38,987 | INFO     | app | __init__:152 | Celery initialized | broker=redis://localhost:6379/0
+2026-07-20 12:15:39,690 | INFO     | app.websocket | websocket:197 | SocketIO handlers registered for 4 namespaces
+2026-07-20 12:15:39,690 | INFO     | app.websocket | websocket:215 | SocketIO initialized with 4 namespaces: /camera, /sensors, /inference, /notifications
+2026-07-20 12:15:39,691 | INFO     | app | __init__:161 | WebSocket initialized
+2026-07-20 12:15:40,101 | INFO     | app | __init__:102 | Application created | env=testing
+2026-07-20 12:15:41,657 | INFO     | app.blueprints.scan.routes | routes:78 | Pre-scan checks: all_passed=True
+2026-07-20 12:15:41,720 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:15:42,622 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:15:44,572 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:15:45,595 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:15:46,771 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:15:47,524 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:15:48,639 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:15:48,670 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (3 failures, last: boom)
+2026-07-20 12:15:48,673 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:15:48,676 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:15:48,737 | INFO     | app.middleware.circuit_breaker | circuit_breaker:46 | Circuit test → half-open (recovery timeout expired)
+2026-07-20 12:15:48,737 | INFO     | app.middleware.circuit_breaker | circuit_breaker:66 | Circuit test → closed (probe succeeded)
+2026-07-20 12:15:48,741 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:15:48,901 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:15:48,903 | INFO     | app.middleware.circuit_breaker | circuit_breaker:98 | Circuit test manually reset
+2026-07-20 12:15:49,725 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:15:49,762 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:15:50,687 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:15:51,371 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:19:30,298 | INFO     | app | logging_config:42 | Logging configured | level=INFO | dir=./logs
+2026-07-20 12:19:39,975 | INFO     | app | __init__:113 | Rate limit applied: auth/login -> 10/minute
+2026-07-20 12:19:40,368 | INFO     | app | __init__:152 | Celery initialized | broker=redis://localhost:6379/0
+2026-07-20 12:19:41,141 | INFO     | app.websocket | websocket:197 | SocketIO handlers registered for 4 namespaces
+2026-07-20 12:19:41,141 | INFO     | app.websocket | websocket:215 | SocketIO initialized with 4 namespaces: /camera, /sensors, /inference, /notifications
+2026-07-20 12:19:41,141 | INFO     | app | __init__:161 | WebSocket initialized
+2026-07-20 12:19:41,540 | INFO     | app | __init__:102 | Application created | env=testing
+2026-07-20 12:19:43,255 | ERROR    | app.middleware.error_handler | error_handler:91 | Erreur non gérée: (sqlite3.OperationalError) no such table: users
+[SQL: SELECT users.id AS users_id, users.email AS users_email, users.password_hash AS users_password_hash, users.full_name AS users_full_name, users.role AS users_role, users.phone AS users_phone, users.is_active AS users_is_active, users.last_login_at AS users_last_login_at, users.created_at AS users_created_at, users.updated_at AS users_updated_at 
+FROM users 
+WHERE users.email = ?
+ LIMIT ? OFFSET ?]
+[parameters: ('inconnu@test.com', 1, 0)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+Traceback (most recent call last):
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 951, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: users
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/laura/projet_dental/backend_robot/app/blueprints/auth/routes.py", line 50, in login
+    result, error = auth_service.login(
+                    ~~~~~~~~~~~~~~~~~~^
+        data['email'], data['password'],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ip_address=request.remote_addr,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        user_agent=request.headers.get('User-Agent'),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/projet_dental/backend_robot/app/services/auth_service.py", line 15, in login
+    user = self.user_repo.get_by_email(email.strip().lower())
+  File "/home/laura/projet_dental/backend_robot/app/repositories/user_repository.py", line 11, in get_by_email
+    return User.query.filter_by(email=email).first()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/query.py", line 2759, in first
+    return self.limit(1)._iter().first()  # type: ignore
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/query.py", line 2857, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+                                                  ~~~~~~~~~~~~~~~~~~~~^
+        statement,
+        ^^^^^^^^^^
+        params,
+        ^^^^^^^
+        execution_options={"_sa_orm_load_options": self.load_options},
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2365, in execute
+    return self._execute_internal(
+           ~~~~~~~~~~~~~~~~~~~~~~^
+        statement,
+        ^^^^^^^^^^
+    ...<4 lines>...
+        _add_event=_add_event,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2251, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self,
+        ^^^^^
+    ...<4 lines>...
+        conn,
+        ^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/orm/context.py", line 306, in orm_execute_statement
+    result = conn.execute(
+        statement, params or {}, execution_options=execution_options
+    )
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1419, in execute
+    return meth(
+        self,
+        distilled_parameters,
+        execution_options or NO_OPTIONS,
+    )
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/sql/elements.py", line 526, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self, distilled_params, execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1641, in _execute_clauseelement
+    ret = self._execute_context(
+        dialect,
+    ...<8 lines>...
+        cache_hit=cache_hit,
+    )
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1846, in _execute_context
+    return self._exec_single_context(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        dialect, context, statement, parameters
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1986, in _exec_single_context
+    self._handle_dbapi_exception(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        e, str_statement, effective_parameters, cursor, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 2355, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/laura/anaconda3/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 951, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: users
+[SQL: SELECT users.id AS users_id, users.email AS users_email, users.password_hash AS users_password_hash, users.full_name AS users_full_name, users.role AS users_role, users.phone AS users_phone, users.is_active AS users_is_active, users.last_login_at AS users_last_login_at, users.created_at AS users_created_at, users.updated_at AS users_updated_at 
+FROM users 
+WHERE users.email = ?
+ LIMIT ? OFFSET ?]
+[parameters: ('inconnu@test.com', 1, 0)]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-07-20 12:19:45,119 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:23:45,982 | INFO     | app | logging_config:42 | Logging configured | level=INFO | dir=./logs
+2026-07-20 12:23:46,105 | INFO     | app | __init__:113 | Rate limit applied: auth/login -> 10/minute
+2026-07-20 12:23:46,675 | INFO     | app | __init__:152 | Celery initialized | broker=redis://localhost:6379/0
+2026-07-20 12:23:47,738 | INFO     | app.websocket | websocket:197 | SocketIO handlers registered for 4 namespaces
+2026-07-20 12:23:47,739 | INFO     | app.websocket | websocket:215 | SocketIO initialized with 4 namespaces: /camera, /sensors, /inference, /notifications
+2026-07-20 12:23:47,739 | INFO     | app | __init__:161 | WebSocket initialized
+2026-07-20 12:23:47,953 | INFO     | app | __init__:102 | Application created | env=testing
+2026-07-20 12:23:50,291 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:23:50,953 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (3 failures, last: boom)
+2026-07-20 12:23:50,959 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:23:50,964 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:23:51,025 | INFO     | app.middleware.circuit_breaker | circuit_breaker:46 | Circuit test → half-open (recovery timeout expired)
+2026-07-20 12:23:51,026 | INFO     | app.middleware.circuit_breaker | circuit_breaker:66 | Circuit test → closed (probe succeeded)
+2026-07-20 12:23:51,058 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:23:51,210 | INFO     | app.middleware.circuit_breaker | circuit_breaker:46 | Circuit test → half-open (recovery timeout expired)
+2026-07-20 12:23:51,211 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (2 failures, last: boom)
+2026-07-20 12:23:52,075 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:23:52,075 | INFO     | app.middleware.circuit_breaker | circuit_breaker:98 | Circuit test manually reset
+2026-07-20 12:23:55,623 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:23:55,636 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:23:56,233 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:23:56,986 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:24:04,793 | WARNING  | app.ai.quality | quality:37 | Quality analysis image decode failed: Could not decode image
+2026-07-20 12:24:06,540 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:24:08,837 | INFO     | app.blueprints.scan.routes | routes:78 | Pre-scan checks: all_passed=True
+2026-07-20 12:24:08,854 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:24:09,534 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:24:11,552 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:24:11,562 | WARNING  | app.ai.quality | quality:37 | Quality analysis image decode failed: Could not decode image
+2026-07-20 12:24:11,574 | INFO     | app.blueprints.scan.routes | routes:194 | Capture 1 for session 1: quality=0.0
+2026-07-20 12:24:13,096 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:24:13,106 | WARNING  | app.ai.quality | quality:37 | Quality analysis image decode failed: Could not decode image
+2026-07-20 12:24:13,112 | INFO     | app.blueprints.scan.routes | routes:194 | Capture 1 for session 1: quality=0.0
+2026-07-20 12:24:13,158 | WARNING  | app.blueprints.scan.routes | routes:287 | TFLite Server call failed (HTTP Error 400: BAD REQUEST), using mock fallback
+2026-07-20 12:24:13,164 | INFO     | app.blueprints.scan.routes | routes:362 | Analyze complete: capture=1 maladie=parodontite confidence=0.824 time=348.7ms
+2026-07-20 12:24:13,166 | WARNING  | app.blueprints.scan.routes | routes:379 | Failed to create notification: 'ScanSession' object has no attribute 'patient'
+2026-07-20 12:24:14,696 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:24:14,704 | WARNING  | app.ai.quality | quality:37 | Quality analysis image decode failed: Could not decode image
+2026-07-20 12:24:14,710 | INFO     | app.blueprints.scan.routes | routes:194 | Capture 1 for session 1: quality=0.0
+2026-07-20 12:24:14,721 | WARNING  | app.blueprints.scan.routes | routes:287 | TFLite Server call failed (HTTP Error 400: BAD REQUEST), using mock fallback
+2026-07-20 12:24:14,726 | INFO     | app.blueprints.scan.routes | routes:362 | Analyze complete: capture=1 maladie=parodontite confidence=0.861 time=415.7ms
+2026-07-20 12:24:14,730 | WARNING  | app.blueprints.scan.routes | routes:379 | Failed to create notification: 'ScanSession' object has no attribute 'patient'
+2026-07-20 12:24:15,633 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:24:17,249 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:25:33,324 | INFO     | app | logging_config:42 | Logging configured | level=INFO | dir=./logs
+2026-07-20 12:25:33,503 | INFO     | app | __init__:113 | Rate limit applied: auth/login -> 10/minute
+2026-07-20 12:25:34,168 | INFO     | app | __init__:152 | Celery initialized | broker=redis://localhost:6379/0
+2026-07-20 12:25:35,241 | INFO     | app.websocket | websocket:197 | SocketIO handlers registered for 4 namespaces
+2026-07-20 12:25:35,242 | INFO     | app.websocket | websocket:215 | SocketIO initialized with 4 namespaces: /camera, /sensors, /inference, /notifications
+2026-07-20 12:25:35,242 | INFO     | app | __init__:161 | WebSocket initialized
+2026-07-20 12:25:35,550 | INFO     | app | __init__:102 | Application created | env=testing
+2026-07-20 12:25:37,805 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:25:38,417 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (3 failures, last: boom)
+2026-07-20 12:25:38,420 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:25:38,425 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:25:38,486 | INFO     | app.middleware.circuit_breaker | circuit_breaker:46 | Circuit test → half-open (recovery timeout expired)
+2026-07-20 12:25:38,487 | INFO     | app.middleware.circuit_breaker | circuit_breaker:66 | Circuit test → closed (probe succeeded)
+2026-07-20 12:25:38,496 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:25:38,647 | INFO     | app.middleware.circuit_breaker | circuit_breaker:46 | Circuit test → half-open (recovery timeout expired)
+2026-07-20 12:25:38,647 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (2 failures, last: boom)
+2026-07-20 12:25:38,652 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 12:25:38,652 | INFO     | app.middleware.circuit_breaker | circuit_breaker:98 | Circuit test manually reset
+2026-07-20 12:25:42,750 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:25:42,765 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:25:43,648 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:25:44,257 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 12:25:53,379 | WARNING  | app.ai.quality | quality:37 | Quality analysis image decode failed: Could not decode image
+2026-07-20 12:25:54,925 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:25:57,293 | INFO     | app.blueprints.scan.routes | routes:78 | Pre-scan checks: all_passed=True
+2026-07-20 12:25:57,314 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 12:25:58,179 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:26:00,260 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:26:00,271 | WARNING  | app.ai.quality | quality:37 | Quality analysis image decode failed: Could not decode image
+2026-07-20 12:26:00,277 | INFO     | app.blueprints.scan.routes | routes:194 | Capture 1 for session 1: quality=0.0
+2026-07-20 12:26:01,954 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:26:01,960 | WARNING  | app.ai.quality | quality:37 | Quality analysis image decode failed: Could not decode image
+2026-07-20 12:26:01,967 | INFO     | app.blueprints.scan.routes | routes:194 | Capture 1 for session 1: quality=0.0
+2026-07-20 12:26:02,006 | WARNING  | app.blueprints.scan.routes | routes:287 | TFLite Server call failed (HTTP Error 400: BAD REQUEST), using mock fallback
+2026-07-20 12:26:02,011 | INFO     | app.blueprints.scan.routes | routes:362 | Analyze complete: capture=1 maladie=Healthy confidence=0.710 time=362.2ms
+2026-07-20 12:26:02,016 | WARNING  | app.blueprints.scan.routes | routes:379 | Failed to create notification: 'ScanSession' object has no attribute 'patient'
+2026-07-20 12:26:03,531 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:26:03,540 | WARNING  | app.ai.quality | quality:37 | Quality analysis image decode failed: Could not decode image
+2026-07-20 12:26:03,543 | INFO     | app.blueprints.scan.routes | routes:194 | Capture 1 for session 1: quality=0.0
+2026-07-20 12:26:03,557 | WARNING  | app.blueprints.scan.routes | routes:287 | TFLite Server call failed (HTTP Error 400: BAD REQUEST), using mock fallback
+2026-07-20 12:26:03,561 | INFO     | app.blueprints.scan.routes | routes:362 | Analyze complete: capture=1 maladie=carie_dentaire confidence=0.947 time=447.4ms
+2026-07-20 12:26:03,569 | WARNING  | app.blueprints.scan.routes | routes:379 | Failed to create notification: 'ScanSession' object has no attribute 'patient'
+2026-07-20 12:26:04,326 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 12:26:05,820 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 13:16:17,852 | INFO     | app | logging_config:42 | Logging configured | level=INFO | dir=./logs
+2026-07-20 13:16:18,211 | INFO     | app | __init__:113 | Rate limit applied: auth/login -> 10/minute
+2026-07-20 13:16:18,677 | INFO     | app | __init__:152 | Celery initialized | broker=redis://localhost:6379/0
+2026-07-20 13:16:19,451 | INFO     | app.websocket | websocket:197 | SocketIO handlers registered for 4 namespaces
+2026-07-20 13:16:19,451 | INFO     | app.websocket | websocket:215 | SocketIO initialized with 4 namespaces: /camera, /sensors, /inference, /notifications
+2026-07-20 13:16:19,452 | INFO     | app | __init__:161 | WebSocket initialized
+2026-07-20 13:16:19,730 | INFO     | app | __init__:102 | Application created | env=testing
+2026-07-20 13:16:21,839 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 13:16:22,485 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (3 failures, last: boom)
+2026-07-20 13:16:22,488 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 13:16:22,493 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 13:16:22,554 | INFO     | app.middleware.circuit_breaker | circuit_breaker:46 | Circuit test → half-open (recovery timeout expired)
+2026-07-20 13:16:22,554 | INFO     | app.middleware.circuit_breaker | circuit_breaker:66 | Circuit test → closed (probe succeeded)
+2026-07-20 13:16:22,560 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 13:16:22,711 | INFO     | app.middleware.circuit_breaker | circuit_breaker:46 | Circuit test → half-open (recovery timeout expired)
+2026-07-20 13:16:22,711 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (2 failures, last: boom)
+2026-07-20 13:16:22,714 | WARNING  | app.middleware.circuit_breaker | circuit_breaker:78 | Circuit test → open (1 failures, last: boom)
+2026-07-20 13:16:22,715 | INFO     | app.middleware.circuit_breaker | circuit_breaker:98 | Circuit test manually reset
+2026-07-20 13:16:26,675 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 13:16:26,691 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 13:16:27,232 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 13:16:27,973 | INFO     | app.blueprints.hardware.routes | routes:87 | Software status: opencv=connected tflite=connected websocket=connected
+2026-07-20 13:16:40,554 | WARNING  | app.ai.quality | quality:37 | Quality analysis image decode failed: Could not decode image
+2026-07-20 13:16:41,854 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 13:16:44,059 | INFO     | app.blueprints.scan.routes | routes:78 | Pre-scan checks: all_passed=True
+2026-07-20 13:16:44,079 | WARNING  | app.middleware.error_handler | error_handler:76 | JWT NoAuthorizationError: Missing Authorization Header
+2026-07-20 13:16:44,688 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 13:16:46,483 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 13:16:46,509 | WARNING  | app.ai.quality | quality:37 | Quality analysis image decode failed: Could not decode image
+2026-07-20 13:16:46,524 | INFO     | app.blueprints.scan.routes | routes:194 | Capture 1 for session 1: quality=0.0
+2026-07-20 13:16:48,005 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 13:16:48,019 | WARNING  | app.ai.quality | quality:37 | Quality analysis image decode failed: Could not decode image
+2026-07-20 13:16:48,025 | INFO     | app.blueprints.scan.routes | routes:194 | Capture 1 for session 1: quality=0.0
+2026-07-20 13:16:48,086 | WARNING  | app.blueprints.scan.routes | routes:287 | TFLite Server call failed (HTTP Error 400: BAD REQUEST), using mock fallback
+2026-07-20 13:16:48,095 | INFO     | app.blueprints.scan.routes | routes:362 | Analyze complete: capture=1 maladie=parodontite confidence=0.844 time=414.9ms
+2026-07-20 13:16:48,112 | WARNING  | app.blueprints.scan.routes | routes:379 | Failed to create notification: 'ScanSession' object has no attribute 'patient'
+2026-07-20 13:16:49,296 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 13:16:49,307 | WARNING  | app.ai.quality | quality:37 | Quality analysis image decode failed: Could not decode image
+2026-07-20 13:16:49,320 | INFO     | app.blueprints.scan.routes | routes:194 | Capture 1 for session 1: quality=0.0
+2026-07-20 13:16:49,355 | WARNING  | app.blueprints.scan.routes | routes:287 | TFLite Server call failed (HTTP Error 400: BAD REQUEST), using mock fallback
+2026-07-20 13:16:49,360 | INFO     | app.blueprints.scan.routes | routes:362 | Analyze complete: capture=1 maladie=gingivite confidence=0.793 time=460.7ms
+2026-07-20 13:16:49,363 | WARNING  | app.blueprints.scan.routes | routes:379 | Failed to create notification: 'ScanSession' object has no attribute 'patient'
+2026-07-20 13:16:50,189 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1
+2026-07-20 13:16:51,594 | INFO     | app.blueprints.scan.routes | routes:117 | Scan session started: id=1 for patient 1

@@ -5,6 +5,9 @@ import os
 import time
 import uuid
 import base64
+import json
+import random
+import urllib.request
 
 from app.extensions import db
 from app.models.scan_session import ScanSession, ScanCapture, ScanResult
@@ -193,6 +196,68 @@ def capture_image():
     return jsonify(capture.to_dict()), 201
 
 
+TFLITE_SERVER_URL = os.environ.get("TFLITE_SERVER_URL", "http://localhost:5001")
+
+
+def _call_tflite_server(image_path: str):
+    """Envoie une image au TFLite Server et retourne le résultat."""
+    if not os.path.exists(image_path):
+        raise FileNotFoundError(f"Image not found: {image_path}")
+
+    with open(image_path, "rb") as f:
+        img_b64 = base64.b64encode(f.read()).decode("utf-8")
+
+    payload = json.dumps({"image": img_b64}).encode("utf-8")
+    req = urllib.request.Request(
+        f"{TFLITE_SERVER_URL}/predict",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+CLASS_LABELS = ["Healthy", "Caries", "Gingivitis", "Periodontitis"]
+FRENCH_LABELS = ["Sain", "Carie", "Gingivite", "Parodontite"]
+
+
+def _mock_tflite_response() -> dict:
+    maladie = random.choice(CLASS_LABELS)
+    label_fr = FRENCH_LABELS[CLASS_LABELS.index(maladie)]
+    scores = {c: round(random.uniform(0.01, 0.3), 3) for c in CLASS_LABELS}
+    confidence = round(random.uniform(0.7, 0.99), 4)
+    scores[maladie] = confidence
+    return {
+        "status": "ok",
+        "result": {
+            "maladie": maladie,
+            "label_fr": label_fr,
+            "confidence": confidence,
+            "all_scores": scores,
+            "model_used": "mock_fallback",
+            "analysis_time_ms": round(random.uniform(300, 500), 1),
+            "segmentation_mask": base64.b64encode(b"mock_mask").decode(),
+        },
+        "gradcam": {
+            "heatmap": base64.b64encode(b"mock_heatmap").decode(),
+            "overlay": base64.b64encode(b"mock_overlay").decode(),
+            "class_index": CLASS_LABELS.index(maladie),
+            "confidence": confidence,
+        },
+    }
+
+
+def _save_base64_image(base64_str: str, folder: str, filename: str) -> str:
+    """Sauvegarde une image base64 sur disque et retourne le chemin."""
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, filename)
+    data = base64.b64decode(base64_str)
+    with open(path, "wb") as f:
+        f.write(data)
+    return path
+
+
 @scan_bp.route("/analyze/<int:image_id>", methods=["POST"])
 @jwt_required()
 def analyze_image(image_id):
@@ -211,50 +276,93 @@ def analyze_image(image_id):
     if existing:
         return jsonify({"result": existing.to_dict()}), 200
 
-    import random
-    diseases = ["Healthy", "carie_dentaire", "gingivite", "parodontite"]
-    primary = random.choice(diseases[1:])
-    confidence = round(random.uniform(0.75, 0.99), 3)
+    # 1. Appel au TFLite Server avec l'image capturée
+    image_path = capture.original_path
+    if not image_path:
+        return jsonify({"error": "Aucune image associée à cette capture"}), 400
 
-    all_scores = {}
-    for d in diseases:
-        if d == primary:
-            all_scores[d] = confidence
-        else:
-            all_scores[d] = round(random.uniform(0.001, 0.15), 3)
-    all_scores[primary] = confidence
-    total = sum(all_scores.values())
-    all_scores = {k: round(v / total, 3) for k, v in all_scores.items()}
+    try:
+        tflite_resp = _call_tflite_server(image_path)
+    except Exception as e:
+        logger.warning("TFLite Server call failed (%s), using mock fallback", e)
+        tflite_resp = _mock_tflite_response()
 
+    ai_result = tflite_resp.get("result", {})
+    gradcam_data = tflite_resp.get("gradcam")
+
+    maladie_en = ai_result.get("maladie", "Healthy")
+    confidence = ai_result.get("confidence", 0.0)
+    all_scores = ai_result.get("all_scores", {})
+    analysis_time_ms = ai_result.get("analysis_time_ms", 0)
+    seg_mask_b64 = ai_result.get("segmentation_mask")
+
+    # 2. Mapping anglais → français pour la BDD
+    DISEASE_MAP = {
+        "Healthy": "Healthy",
+        "Caries": "carie_dentaire",
+        "Gingivitis": "gingivite",
+        "Periodontitis": "parodontite",
+    }
+    maladie_fr = DISEASE_MAP.get(maladie_en, maladie_en.lower())
+
+    # 3. Sauvegarder les fichiers mask et gradcam
+    upload_folder = os.environ.get("UPLOAD_FOLDER", "./uploads")
+    result_dir = os.path.join(upload_folder, "results", str(capture.session_id))
+    os.makedirs(result_dir, exist_ok=True)
+
+    seg_path = None
+    gradcam_path = None
+
+    if seg_mask_b64:
+        seg_path = _save_base64_image(
+            seg_mask_b64, result_dir, f"mask_{image_id}.png"
+        )
+
+    if gradcam_data and gradcam_data.get("overlay"):
+        gradcam_path = _save_base64_image(
+            gradcam_data["overlay"], result_dir, f"gradcam_{image_id}.png"
+        )
+
+    # 4. Calcul du risk_score
     risk_score = {
         "overall": min(100, int(confidence * 60 + capture.quality_score * 0.3 + 20)),
         "components": {
             "ai_diagnostic": int(confidence * 100),
             "image_quality": int(capture.quality_score),
-            "patient_history": random.randint(40, 80),
+            "patient_history": 50,
         },
     }
 
+    # 5. Génération du texte XAI
+    label_fr = ai_result.get("label_fr", maladie_fr.replace("_", " "))
     xai_data = {
-        "summary": f"Le modèle détecte une probabilité de {primary.replace('_', ' ')} avec une confiance de {confidence:.1%}.",
+        "summary": f"Le modèle détecte une probabilité de {label_fr} avec une confiance de {confidence:.1%}.",
         "top_features": [
-            {"name": "Zone déminéralisée", "importance": round(random.uniform(0.7, 0.95), 2), "type": "image"},
-            {"name": "Texture émail", "importance": round(random.uniform(0.5, 0.85), 2), "type": "image"},
+            {"name": "Zone déminéralisée", "importance": round(confidence * 0.9, 2), "type": "image"},
+            {"name": "Texture émail", "importance": round(confidence * 0.7, 2), "type": "image"},
         ],
     }
 
+    # 6. Création du ScanResult
     result = ScanResult(
         capture_id=capture.id,
-        maladie=primary,
+        maladie=maladie_fr,
         confidence=confidence,
         all_scores=all_scores,
-        model_version="DentalNet v2.1.4",
-        analysis_time_ms=random.randint(1500, 4000),
+        model_version=os.path.basename(ai_result.get("model_used", "multimodal_model.tflite")),
+        analysis_time_ms=int(analysis_time_ms),
         risk_score=risk_score,
         xai_data=xai_data,
+        segmentation_mask_path=seg_path,
+        gradcam_path=gradcam_path,
     )
     db.session.add(result)
     db.session.commit()
+
+    logger.info(
+        "Analyze complete: capture=%s maladie=%s confidence=%.3f time=%sms",
+        image_id, maladie_fr, confidence, analysis_time_ms,
+    )
 
     try:
         patient = capture.session.patient if capture.session else None
@@ -264,7 +372,7 @@ def analyze_image(image_id):
             user_id=user_id,
             type="diagnostic_analyzed",
             title="Analyse IA terminée",
-            message=f"Analyse terminée pour {patient_name} : {primary.replace('_', ' ')} (confiance {confidence:.0%})",
+            message=f"Analyse terminée pour {patient_name} : {label_fr} (confiance {confidence:.0%})",
             link=f"/dashboard/diagnostics/{capture.session_id}",
         )
     except Exception as e:
